@@ -178,7 +178,7 @@
   .ri-check svg{width:20px;height:20px;display:block;}
   .ri-check.neg{color:var(--ref);}
 
-  .footer{font-size:15px;font-weight:400;line-height:20px;color:var(--text-2);height:20px;overflow:hidden;}
+  .footer{font-size:21.67px;font-weight:400;line-height:28px;color:var(--text-2);}
 
   /* ---------- Standards view ---------- */
   .std-head{padding:2px 2px 0;}
@@ -628,10 +628,11 @@ function fit(){
   const stage=document.getElementById("stage");
   const viewer=document.getElementById("viewer");
   const vw=window.innerWidth, vh=window.innerHeight;
-  let s=Math.min(1,(vw-32)/1280);
-  if(currentTab==="results") s=Math.min(s,(vh-32)/720);
-  stage.style.transform=`scale(${s})`;
+  stage.style.transform="scale(1)";
   const H=stage.offsetHeight;
+  let s=Math.min(1,(vw-32)/1280);
+  if(currentTab==="results") s=Math.min(s,(vh-32)/H);
+  stage.style.transform=`scale(${s})`;
   viewer.style.width=(1280*s)+"px";
   viewer.style.height=(H*s)+"px";
 }
