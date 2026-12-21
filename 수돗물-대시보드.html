@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 동네 수돗물 리포트</title>
+<style>
+  :root{
+    --bg:#F8FAFD;
+    --surface:#FFFFFF;
+    --border:#E5E5E5;
+    --muted:#F5F5F5;
+    --text:#0A0A0A;
+    --text-2:#737373;
+    --primary:#006DBD;
+    --primary-tint:rgba(0,109,189,0.08);
+    --on-primary:#FAFAFA;
+    --chart:#0089D0;
+    --pos-bg:#ECFDF5;
+    --pos-icon:#009966;
+    --pos-title:#004F3B;
+    --pos-body:#006045;
+    --pos-badge:#007A55;
+    --neg-bg:#FEF2F2;
+    --neg:#C10007;
+    --ref:#E7000B;
+    --ring:0 0 0 1px rgba(10,10,10,0.10);
+  }
+  html{font-size:20px;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard Variable","Pretendard","Geist Variable","Geist",
+      -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",
+      "Noto Sans KR","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .viewer{position:relative;margin:24px auto;}
+  .stage{
+    position:absolute;top:0;left:0;
+    width:1280px;min-height:720px;
+    padding:25px 30px;
+    background:var(--bg);
+    display:flex;flex-direction:column;gap:17.5px;
+    transform-origin:top left;
+  }
+
+  /* ---------- Header ---------- */
+  .hd{height:56px;display:flex;align-items:center;justify-content:space-between;gap:20px;}
+  .hd-left{display:flex;align-items:center;gap:15px;min-width:0;}
+  .logo{
+    width:50px;height:50px;flex:0 0 50px;border-radius:17.5px;background:var(--primary);
+    display:flex;align-items:center;justify-content:center;color:var(--on-primary);
+  }
+  .logo svg{width:25px;height:25px;display:block;}
+  .hd-titles{min-width:0;}
+  .hd-title{font-size:25px;font-weight:700;line-height:31px;color:var(--text);white-space:nowrap;}
+  .hd-sub{font-size:17.5px;font-weight:400;line-height:25px;color:var(--text-2);white-space:nowrap;}
+  .hd-right{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+  .tabs{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--border);border-radius:12.5px;background:var(--surface);}
+  .tab{
+    border:0;background:transparent;cursor:pointer;font-family:inherit;
+    font-size:15px;font-weight:500;line-height:1;color:var(--text-2);
+    height:34px;padding:0 14px;border-radius:9.5px;white-space:nowrap;transition:background .12s,color .12s;
+  }
+  .tab:hover{color:var(--text);}
+  .tab.active{background:var(--primary);color:var(--on-primary);}
+  .hd-controls{display:flex;align-items:center;gap:10px;}
+  .date-badge{
+    height:45px;display:inline-flex;align-items:center;padding:0 15px;
+    border:1px solid var(--border);border-radius:999px;background:transparent;
+    font-size:17.5px;font-weight:500;color:var(--text);
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .select{position:relative;}
+  .select-trigger{
+    width:240px;height:40px;display:flex;align-items:center;gap:8px;
+    padding:10px 10px 10px 12.5px;background:var(--surface);
+    border:1px solid var(--border);border-radius:12.5px;cursor:pointer;
+    font-family:inherit;font-size:17.5px;font-weight:400;color:var(--text);text-align:left;
+  }
+  .select-trigger .val{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .select-trigger .chev{flex:0 0 20px;width:20px;height:20px;color:var(--text-2);}
+  .select-menu{
+    position:absolute;top:calc(100% + 6px);right:0;width:240px;max-height:320px;overflow:auto;
+    background:var(--surface);border:1px solid var(--border);border-radius:12.5px;
+    box-shadow:0 8px 24px rgba(10,10,10,0.12);padding:6px;z-index:50;display:none;
+  }
+  .select-menu.open{display:block;}
+  .opt{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 10px;border-radius:10px;cursor:pointer;font-size:17.5px;color:var(--text);
+  }
+  .opt .cap{font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums;}
+  .opt:hover{background:var(--primary-tint);}
+  .opt.sel{background:var(--primary-tint);color:var(--primary);font-weight:600;}
+  .opt.sel .cap{color:var(--primary);}
+
+  /* ---------- Views ---------- */
+  .view{display:flex;flex-direction:column;gap:17.5px;}
+  .view[hidden]{display:none;}
+
+  .card{background:var(--surface);border-radius:17.5px;box-shadow:var(--ring);}
+
+  /* ---------- Verdict banner ---------- */
+  .banner{
+    height:75px;background:var(--pos-bg);border-radius:17.5px;box-shadow:var(--ring);
+    padding:15px 25px;display:flex;align-items:center;gap:20px;
+  }
+  .banner.neg{background:var(--neg-bg);}
+  .banner .b-icon{flex:0 0 45px;width:45px;height:45px;color:var(--pos-icon);}
+  .banner.neg .b-icon{color:var(--ref);}
+  .banner .b-icon svg{width:45px;height:45px;display:block;}
+  .banner .b-title{font-size:22px;font-weight:700;line-height:31px;color:var(--pos-title);}
+  .banner.neg .b-title{color:var(--neg);}
+  .banner .b-detail{
+    margin-left:auto;text-align:right;font-size:17.5px;font-weight:400;line-height:25px;
+    color:var(--pos-body);white-space:nowrap;
+  }
+  .banner.neg .b-detail{color:var(--neg);}
+
+  /* ---------- Metric cards ---------- */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;height:209px;}
+  .metric{padding:20px 25px;display:flex;flex-direction:column;overflow:hidden;}
+  .m-desc{font-size:13px;font-weight:400;line-height:18.5px;color:var(--text-2);}
+  .m-name{font-size:20px;font-weight:500;line-height:30px;color:var(--text);margin-top:5px;}
+  .m-valrow{display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px;height:50px;}
+  .m-valwrap{display:flex;align-items:baseline;gap:7.5px;min-width:0;}
+  .m-val{font-size:45px;font-weight:700;line-height:50px;letter-spacing:-1.125px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .m-unit{font-size:17.5px;font-weight:400;line-height:25px;color:var(--text-2);}
+  .badge{
+    height:25px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px;
+    font-size:15px;font-weight:500;white-space:nowrap;align-self:flex-end;
+  }
+  .badge.pos{background:var(--pos-bg);color:var(--pos-badge);}
+  .badge.neg{background:var(--neg-bg);color:var(--neg);}
+  .m-gaugearea{margin-top:12.5px;}
+  .gauge{position:relative;height:10px;background:var(--muted);border-radius:999px;}
+  .gauge-fill{position:absolute;left:0;top:0;height:10px;background:var(--primary);border-radius:999px;}
+  .gauge-dot{
+    position:absolute;top:50%;width:17.5px;height:17.5px;background:var(--primary);
+    border-radius:50%;border:2px solid var(--bg);box-shadow:0 1px 3px rgba(10,10,10,0.25);
+    transform:translate(-50%,-50%);
+  }
+  .legend{display:flex;justify-content:space-between;margin-top:12.5px;font-size:15px;font-weight:400;line-height:20px;color:var(--text-2);}
+  .legend span{white-space:nowrap;}
+  .m-special{margin-top:12.5px;font-size:15px;font-weight:400;line-height:20px;color:var(--text-2);}
+  .m-special div{margin-bottom:6px;}
+  .m-special div:last-child{margin-bottom:0;}
+
+  /* ---------- Bottom row ---------- */
+  .bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;height:240px;}
+  .chartcard{grid-column:span 2;padding:20px 25px;display:flex;flex-direction:column;overflow:hidden;}
+  .othercard{padding:20px 25px;display:flex;flex-direction:column;overflow:hidden;}
+  .c-title{font-size:20px;font-weight:500;line-height:30px;color:var(--text);}
+  .c-desc{font-size:13px;font-weight:400;line-height:18.5px;color:var(--text-2);margin-top:5px;}
+  .chart-area{margin-top:5px;position:relative;flex:1;min-height:0;}
+  .chart-area svg{display:block;width:100%;height:100%;overflow:visible;}
+  .tooltip{
+    position:absolute;pointer-events:none;background:var(--text);color:var(--on-primary);
+    font-size:13px;line-height:1.3;padding:5px 9px;border-radius:8px;white-space:nowrap;
+    transform:translate(-50%,-115%);opacity:0;transition:opacity .08s;z-index:5;
+  }
+  .tooltip .tv{font-weight:700;}
+  .tooltip b{font-weight:700;}
+
+  .items{display:flex;flex-direction:column;justify-content:space-between;flex:1;margin-top:8px;min-height:0;}
+  .rowitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);flex:1;}
+  .rowitem:last-child{border-bottom:0;}
+  .ri-left{display:flex;align-items:baseline;gap:10px;min-width:0;}
+  .ri-name{font-size:17.5px;font-weight:600;color:var(--text);white-space:nowrap;}
+  .ri-limit{font-size:15px;font-weight:400;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ri-right{display:flex;align-items:center;gap:7.5px;flex:0 0 auto;}
+  .ri-val{font-size:15px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .ri-check{width:20px;height:20px;color:var(--pos-icon);flex:0 0 20px;}
+  .ri-check svg{width:20px;height:20px;display:block;}
+  .ri-check.neg{color:var(--ref);}
+
+  .footer{font-size:15px;font-weight:400;line-height:20px;color:var(--text-2);height:20px;overflow:hidden;}
+
+  /* ---------- Standards view ---------- */
+  .std-head{padding:2px 2px 0;}
+  .std-title{font-size:25px;font-weight:700;line-height:31px;color:var(--text);}
+  .std-sub{font-size:15px;font-weight:400;line-height:22px;color:var(--text-2);margin-top:6px;}
+  .std-note{
+    display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 20px;
+    background:var(--primary-tint);border-radius:14px;color:var(--pos-title);
+    font-size:15px;line-height:22px;color:#0A3A5C;
+  }
+  .std-note .dot{width:10px;height:10px;border-radius:50%;background:var(--primary);flex:0 0 10px;}
+  .std-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+  .std-card{padding:20px 25px;}
+  .std-card .cat-title{font-size:20px;font-weight:500;line-height:30px;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:10px;}
+  .std-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--border);}
+  .std-row:last-child{border-bottom:0;}
+  .std-name{font-size:17.5px;font-weight:600;line-height:24px;color:var(--text);}
+  .std-name .tag{
+    display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;
+    background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:500;
+    vertical-align:middle;line-height:16px;
+  }
+  .std-limit{font-size:15px;font-weight:700;line-height:22px;color:var(--text);text-align:right;font-variant-numeric:tabular-nums;flex:0 0 auto;max-width:58%;}
+  .std-limit .sub{display:block;font-size:13px;font-weight:400;color:var(--text-2);}
+  .std-foot{font-size:15px;font-weight:400;line-height:20px;color:var(--text-2);}
+</style>
+</head>
+<body>
+<div class="viewer" id="viewer">
+  <div class="stage" id="stage">
+    <header class="hd">
+      <div class="hd-left">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19A6.003 6.003 0 0 1 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76a4.005 4.005 0 0 0-1.71 3.19c0 2.22 1.8 4.05 4 4.05z"/>
+            <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>
+          </svg>
+        </div>
+        <div class="hd-titles">
+          <div class="hd-title">우리 동네 수돗물 리포트</div>
+          <div class="hd-sub">한국수자원공사 정수장 · 먹는물 법정 수질검사 결과</div>
+        </div>
+      </div>
+      <div class="hd-right">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="results" role="tab">검사결과</button>
+          <button class="tab" data-tab="standards" role="tab">수질기준</button>
+        </div>
+        <div class="hd-controls" id="hdControls"></div>
+      </div>
+    </header>
+
+    <section class="view" id="viewResults"></section>
+    <section class="view" id="viewStandards" hidden></section>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   데이터: 한국수자원공사 정수장 법정 수질검사 결과 (2025년 1~12월)
+   ============================================================ */
+const FACILITIES = [{"n":"고령","cap":26200,"m":[{"ym":"2025-01","date":"2025-01-06","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.05","ph":"7.1","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"105","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.05","ph":"7.0","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"104","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.06","ph":"7.1","cl":"0.66","coli":"불검출","ecoli":"불검출","bac":"0","hard":"106","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.09","ph":"7.3","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"97","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.06","ph":"6.7","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"85","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-05","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.06","ph":"7.2","cl":"0.70","coli":"불검출","ecoli":"불검출","bac":"0","hard":"85","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-02","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.07","ph":"6.9","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"62","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.07","ph":"6.8","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"58","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.06","ph":"7.0","cl":"1.17","coli":"불검출","ecoli":"불검출","bac":"0","hard":"93","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-02","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.07","ph":"6.7","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"92","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.08","ph":"6.8","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"74","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"하천수","loc":"경상북도 고령군 다산면 노곡리","turb":"0.06","ph":"6.7","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"97","smell":"적합","taste":"적합"}]},{"n":"고산","cap":700000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"","turb":"0.12","ph":"7.4","cl":"0.75","coli":"불검출","ecoli":"불검출","bac":"0","hard":"31","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"","turb":"0.05","ph":"7.0","cl":"0.69","coli":"불검출","ecoli":"불검출","bac":"0","hard":"31","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"","turb":"0.04","ph":"6.8","cl":"0.58","coli":"불검출","ecoli":"불검출","bac":"0","hard":"39","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"","turb":"0.05","ph":"7.5","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"36","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"","turb":"0.06","ph":"7.1","cl":"0.70","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-02","src":"호소수","loc":"","turb":"0.05","ph":"7.3","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"","turb":"0.06","ph":"7.1","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"호소수","loc":"","turb":"0.07","ph":"6.9","cl":"0.71","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"호소수","loc":"","turb":"0.04","ph":"6.8","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"","turb":"0.06","ph":"6.7","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"31","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"","turb":"0.08","ph":"6.8","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"30","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"","turb":"0.03","ph":"7.2","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"29","smell":"적합","taste":"적합"}]},{"n":"고양","cap":210000,"m":[{"ym":"2025-01","date":"2025-01-08","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.06","ph":"7.4","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"64","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.06","ph":"8.0","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"56","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.07","ph":"7.5","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"67","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.08","ph":"7.4","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"71","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.08","ph":"7.3","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"62","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-10","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.07","ph":"7.0","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"75","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-07","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.07","ph":"6.9","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"64","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-06","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.08","ph":"7.3","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"76","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.07","ph":"7.4","cl":"1.01","coli":"불검출","ecoli":"불검출","bac":"0","hard":"61","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.07","ph":"7.4","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.09","ph":"7.4","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"경기도 고양시 일산동구 산황동","turb":"0.08","ph":"7.4","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"}]},{"n":"공주","cap":30000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.04","ph":"7.5","cl":"0.63","coli":"불검출","ecoli":"불검출","bac":"0","hard":"46","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.04","ph":"7.5","cl":"0.74","coli":"불검출","ecoli":"불검출","bac":"0","hard":"50","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.05","ph":"7.4","cl":"0.71","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.06","ph":"7.6","cl":"0.63","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.07","ph":"7.5","cl":"0.67","coli":"불검출","ecoli":"불검출","bac":"0","hard":"48","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.04","ph":"7.5","cl":"0.66","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.06","ph":"7.2","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"56","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.04","ph":"7.1","cl":"0.61","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.04","ph":"7.2","cl":"0.60","coli":"불검출","ecoli":"불검출","bac":"0","hard":"46","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-01","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.06","ph":"7.2","cl":"0.66","coli":"불검출","ecoli":"불검출","bac":"0","hard":"46","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.05","ph":"7.4","cl":"0.71","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"하천수","loc":"충청남도 공주시 월송동","turb":"0.05","ph":"7.2","cl":"0.74","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"}]},{"n":"구미(생활)","cap":243000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.06","ph":"7.6","cl":"0.72","coli":"불검출","ecoli":"불검출","bac":"0","hard":"89","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.05","ph":"7.9","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"91","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.09","ph":"7.0","cl":"0.66","coli":"불검출","ecoli":"불검출","bac":"0","hard":"86","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.06","ph":"7.0","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"86","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-08","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.06","ph":"7.0","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"80","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-04","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.08","ph":"7.1","cl":"0.74","coli":"불검출","ecoli":"불검출","bac":"0","hard":"83","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-02","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.07","ph":"6.9","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"67","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-06","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.07","ph":"7.0","cl":"1.06","coli":"불검출","ecoli":"불검출","bac":"0","hard":"73","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-03","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.06","ph":"7.3","cl":"1.06","coli":"불검출","ecoli":"불검출","bac":"0","hard":"84","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-02","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.06","ph":"7.0","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"83","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.06","ph":"7.3","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"74","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-03","src":"하천수","loc":"경상북도 구미시 고아읍 괴평리","turb":"0.07","ph":"7.9","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"93","smell":"적합","taste":"적합"}]},{"n":"구천","cap":20000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.06","ph":"7.0","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"31","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.06","ph":"7.1","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.05","ph":"6.9","cl":"0.71","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.06","ph":"7.1","cl":"0.74","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-13","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.06","ph":"7.1","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"17","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-10","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.09","ph":"7.6","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"18","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.07","ph":"7.0","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"21","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.06","ph":"7.0","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.06","ph":"6.8","cl":"0.74","coli":"불검출","ecoli":"불검출","bac":"0","hard":"29","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.04","ph":"6.7","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.04","ph":"7.0","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"26","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"경상남도 거제시 삼거동","turb":"0.04","ph":"7.4","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"25","smell":"적합","taste":"적합"}]},{"n":"금산","cap":27000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.04","ph":"7.3","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"26","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.04","ph":"7.3","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.04","ph":"7.4","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"39","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.06","ph":"7.5","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.07","ph":"7.5","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"36","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.05","ph":"7.4","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"39","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.05","ph":"7.2","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.03","ph":"7.1","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.05","ph":"7.1","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-01","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.05","ph":"7.1","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"29","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.09","ph":"7.2","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"충청남도 금산군 남일면 신정리","turb":"0.04","ph":"7.4","cl":"1.03","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"}]},{"n":"덕소","cap":450000,"m":[{"ym":"2025-01","date":"2025-01-08","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.04","ph":"7.4","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"68","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.04","ph":"7.3","cl":"1.27","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.04","ph":"7.4","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"67","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.05","ph":"7.4","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"70","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-14","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.04","ph":"7.2","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"66","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.05","ph":"7.3","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"66","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-09","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.04","ph":"7.1","cl":"1.07","coli":"불검출","ecoli":"불검출","bac":"0","hard":"58","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.05","ph":"7.0","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"64","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.05","ph":"6.8","cl":"1.12","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.05","ph":"7.2","cl":"1.06","coli":"불검출","ecoli":"불검출","bac":"0","hard":"42","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.05","ph":"7.3","cl":"0.99","coli":"불검출","ecoli":"불검출","bac":"0","hard":"70","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"하천수","loc":"경기도 남양주시 와부읍 도곡리","turb":"0.04","ph":"7.4","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"}]},{"n":"덕정","cap":200000,"m":[{"ym":"2025-01","date":"2025-01-08","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.06","ph":"7.5","cl":"0.99","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.05","ph":"7.3","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"24","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.06","ph":"7.6","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.07","ph":"7.5","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-08","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.05","ph":"7.3","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-11","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.07","ph":"7.3","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-09","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.08","ph":"7.2","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.06","ph":"7.2","cl":"1.02","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-03","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.07","ph":"7.2","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"24","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.09","ph":"6.8","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-11","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.05","ph":"7.5","cl":"1.00","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-03","src":"호소수","loc":"전남광주통합특별시 장흥군 부산면 부춘리","turb":"0.06","ph":"7.4","cl":"1.03","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"}]},{"n":"동화","cap":52000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"","turb":"0.07","ph":"7.0","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"21","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"호소수","loc":"","turb":"0.10","ph":"7.2","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"","turb":"0.08","ph":"7.5","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"","turb":"0.10","ph":"7.2","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"21","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"","turb":"0.07","ph":"7.5","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-10","src":"호소수","loc":"","turb":"0.07","ph":"7.0","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"21","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"","turb":"0.09","ph":"7.3","cl":"0.75","coli":"불검출","ecoli":"불검출","bac":"0","hard":"21","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-06","src":"호소수","loc":"","turb":"0.08","ph":"7.4","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"22","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"","turb":"0.12","ph":"7.3","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-15","src":"호소수","loc":"","turb":"0.06","ph":"7.1","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-12","src":"호소수","loc":"","turb":"0.07","ph":"7.3","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"21","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"","turb":"0.10","ph":"7.3","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"20","smell":"적합","taste":"적합"}]},{"n":"밀양","cap":70000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.05","ph":"6.9","cl":"0.50","coli":"불검출","ecoli":"불검출","bac":"0","hard":"12","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.05","ph":"7.0","cl":"0.54","coli":"불검출","ecoli":"불검출","bac":"0","hard":"13","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.04","ph":"7.0","cl":"0.54","coli":"불검출","ecoli":"불검출","bac":"0","hard":"13","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.05","ph":"7.1","cl":"0.50","coli":"불검출","ecoli":"불검출","bac":"0","hard":"13","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.06","ph":"7.1","cl":"0.53","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.06","ph":"7.1","cl":"0.54","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.07","ph":"7.1","cl":"0.51","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.09","ph":"7.2","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"16","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.06","ph":"7.0","cl":"0.65","coli":"불검출","ecoli":"불검출","bac":"0","hard":"21","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.10","ph":"7.0","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.09","ph":"7.2","cl":"0.60","coli":"불검출","ecoli":"불검출","bac":"0","hard":"18","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"경상남도 밀양시 산외면 다죽리","turb":"0.08","ph":"7.0","cl":"0.69","coli":"불검출","ecoli":"불검출","bac":"0","hard":"16","smell":"적합","taste":"적합"}]},{"n":"반송","cap":120000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.04","ph":"7.2","cl":"0.75","coli":"불검출","ecoli":"불검출","bac":"0","hard":"66","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.05","ph":"7.3","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"72","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.06","ph":"6.9","cl":"0.66","coli":"불검출","ecoli":"불검출","bac":"0","hard":"74","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.07","ph":"7.3","cl":"0.65","coli":"불검출","ecoli":"불검출","bac":"0","hard":"80","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.07","ph":"7.2","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"97","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.08","ph":"7.0","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"79","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.07","ph":"7.0","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"63","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.08","ph":"7.4","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"72","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.08","ph":"7.2","cl":"1.00","coli":"불검출","ecoli":"불검출","bac":"0","hard":"77","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.06","ph":"7.0","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"78","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.05","ph":"7.3","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"81","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"하천수","loc":"경상남도 창원시 성산구 반림동","turb":"0.06","ph":"7.5","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"82","smell":"적합","taste":"적합"}]},{"n":"반월","cap":190000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.05","ph":"7.4","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"59","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.04","ph":"7.5","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"60","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.05","ph":"7.5","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"61","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.05","ph":"7.4","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"68","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.04","ph":"7.2","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"63","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.04","ph":"7.2","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"74","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.05","ph":"7.0","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"63","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.07","ph":"7.0","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"75","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-03","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.04","ph":"7.0","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"60","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.04","ph":"7.0","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.04","ph":"7.4","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"74","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-03","src":"호소수","loc":"경기도 안산시 상록구 부곡동","turb":"0.04","ph":"7.3","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"73","smell":"적합","taste":"적합"}]},{"n":"별량","cap":45000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.08","ph":"7.5","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.08","ph":"7.5","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"25","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.09","ph":"7.7","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"26","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.07","ph":"7.3","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"24","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.29","ph":"7.5","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"25","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.08","ph":"7.2","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"26","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-07","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.08","ph":"7.1","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"25","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.08","ph":"7.1","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"25","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.08","ph":"7.0","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"29","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.08","ph":"7.0","cl":"1.02","coli":"불검출","ecoli":"불검출","bac":"0","hard":"25","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-10","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.05","ph":"7.2","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"24","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"하천수","loc":"전남광주통합특별시 순천시 별량면 봉림리","turb":"0.05","ph":"7.3","cl":"1.05","coli":"불검출","ecoli":"불검출","bac":"0","hard":"24","smell":"적합","taste":"적합"}]},{"n":"보령","cap":285200,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"","turb":"0.05","ph":"7.5","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"30","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"","turb":"0.05","ph":"7.6","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"47","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"","turb":"0.04","ph":"7.3","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"","turb":"0.06","ph":"7.3","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"","turb":"0.06","ph":"7.2","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"","turb":"0.06","ph":"7.2","cl":"1.00","coli":"불검출","ecoli":"불검출","bac":"0","hard":"58","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"","turb":"0.05","ph":"7.1","cl":"1.00","coli":"불검출","ecoli":"불검출","bac":"0","hard":"44","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"","turb":"0.04","ph":"7.0","cl":"0.99","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"","turb":"0.05","ph":"7.1","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"36","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-01","src":"호소수","loc":"","turb":"0.07","ph":"7.2","cl":"1.11","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"","turb":"0.05","ph":"7.5","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"","turb":"0.05","ph":"7.7","cl":"1.02","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"}]},{"n":"부안","cap":87000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"","turb":"0.12","ph":"7.3","cl":"0.65","coli":"불검출","ecoli":"불검출","bac":"0","hard":"16","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"","turb":"0.04","ph":"6.9","cl":"0.66","coli":"불검출","ecoli":"불검출","bac":"0","hard":"12","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"","turb":"0.05","ph":"7.2","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"19","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"","turb":"0.04","ph":"6.7","cl":"0.71","coli":"불검출","ecoli":"불검출","bac":"0","hard":"16","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"","turb":"0.07","ph":"6.9","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"14","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-02","src":"호소수","loc":"","turb":"0.05","ph":"7.0","cl":"0.64","coli":"불검출","ecoli":"불검출","bac":"0","hard":"16","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"","turb":"0.05","ph":"7.0","cl":"0.59","coli":"불검출","ecoli":"불검출","bac":"0","hard":"17","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"호소수","loc":"","turb":"0.06","ph":"6.8","cl":"0.48","coli":"불검출","ecoli":"불검출","bac":"0","hard":"14","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"호소수","loc":"","turb":"0.04","ph":"6.6","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"","turb":"0.05","ph":"6.6","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"13","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"","turb":"0.08","ph":"6.7","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"","turb":"0.04","ph":"6.9","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"}]},{"n":"사천","cap":325000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.06","ph":"7.3","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"31","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.06","ph":"7.4","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.07","ph":"7.5","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.05","ph":"7.5","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-13","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.05","ph":"7.3","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.08","ph":"7.1","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"36","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.07","ph":"7.0","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"27","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.07","ph":"7.0","cl":"1.02","coli":"불검출","ecoli":"불검출","bac":"0","hard":"36","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.06","ph":"7.0","cl":"1.14","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.05","ph":"7.0","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"34","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.06","ph":"7.4","cl":"0.99","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"경상남도 사천시 축동면 배춘리","turb":"0.05","ph":"7.2","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"}]},{"n":"산성","cap":90000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.08","ph":"7.0","cl":"0.68","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.05","ph":"7.1","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.04","ph":"7.4","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"58","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.05","ph":"7.4","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"46","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.07","ph":"7.2","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"43","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-02","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.05","ph":"7.2","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"49","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.06","ph":"6.9","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.06","ph":"7.2","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.05","ph":"7.2","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.05","ph":"6.8","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"36","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.06","ph":"7.3","cl":"1.04","coli":"불검출","ecoli":"불검출","bac":"0","hard":"38","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"전북특별자치도 정읍시 옹동면 산성리","turb":"0.04","ph":"7.2","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"}]},{"n":"석성","cap":103600,"m":[{"ym":"2025-01","date":"2025-01-07","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.04","ph":"7.3","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"44","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.04","ph":"7.4","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"50","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.06","ph":"7.4","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.07","ph":"7.5","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.07","ph":"7.4","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.06","ph":"7.4","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.08","ph":"7.1","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"58","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.08","ph":"7.1","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.09","ph":"7.0","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"50","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-01","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.06","ph":"7.1","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"47","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.08","ph":"7.3","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"하천수","loc":"충청남도 부여군 석성면 정각리","turb":"0.12","ph":"7.5","cl":"1.02","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"}]},{"n":"성남","cap":786000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.07","ph":"7.7","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"56","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.07","ph":"7.4","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"56","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.07","ph":"7.4","cl":"0.74","coli":"불검출","ecoli":"불검출","bac":"0","hard":"59","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.07","ph":"7.4","cl":"0.70","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.08","ph":"7.2","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.07","ph":"7.1","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"77","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.06","ph":"6.9","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.08","ph":"6.9","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"83","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-03","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.04","ph":"6.6","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.05","ph":"6.8","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.06","ph":"7.2","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"79","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-03","src":"호소수","loc":"경기도 성남시 수정구 사송동","turb":"0.08","ph":"7.1","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"60","smell":"적합","taste":"적합"}]},{"n":"송전","cap":120000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.04","ph":"7.2","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.05","ph":"7.4","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"38","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.04","ph":"7.1","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.03","ph":"7.4","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.03","ph":"7.2","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"38","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.04","ph":"7.0","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-07","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.03","ph":"6.9","cl":"0.72","coli":"불검출","ecoli":"불검출","bac":"0","hard":"42","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.03","ph":"6.8","cl":"0.71","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.03","ph":"6.8","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"38","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.03","ph":"6.8","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"34","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.03","ph":"7.5","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"강원특별자치도 횡성군 횡성읍 송전리","turb":"0.04","ph":"7.2","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"41","smell":"적합","taste":"적합"}]},{"n":"수지","cap":916000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.04","ph":"7.2","cl":"0.72","coli":"불검출","ecoli":"불검출","bac":"0","hard":"59","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.06","ph":"7.3","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.05","ph":"7.3","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"57","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.06","ph":"7.0","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.06","ph":"6.9","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"63","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.08","ph":"6.9","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"70","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.08","ph":"6.8","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"70","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-12","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.05","ph":"6.9","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"72","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-03","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.06","ph":"6.9","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.07","ph":"7.0","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.06","ph":"7.1","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"68","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-03","src":"호소수","loc":"경기도 용인시 수지구 상현동","turb":"0.06","ph":"7.1","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"64","smell":"적합","taste":"적합"}]},{"n":"시흥(생활)","cap":129000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.06","ph":"7.2","cl":"0.74","coli":"불검출","ecoli":"불검출","bac":"0","hard":"60","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.05","ph":"7.4","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.06","ph":"7.2","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.06","ph":"7.3","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"72","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.06","ph":"7.3","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"67","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.06","ph":"7.3","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"75","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.06","ph":"7.0","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.06","ph":"6.9","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"75","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-03","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.06","ph":"6.8","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"62","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.05","ph":"7.0","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"50","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.05","ph":"7.2","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"82","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-03","src":"호소수","loc":"경기도 안산시 단원구 선부동","turb":"0.05","ph":"7.1","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"}]},{"n":"아산(생활)","cap":130000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.05","ph":"7.4","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"45","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.05","ph":"7.6","cl":"0.67","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.05","ph":"7.7","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.07","ph":"7.6","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.07","ph":"7.5","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.07","ph":"7.5","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.08","ph":"7.2","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.06","ph":"7.1","cl":"0.72","coli":"불검출","ecoli":"불검출","bac":"0","hard":"49","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.06","ph":"7.1","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"50","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-01","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.08","ph":"7.1","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"47","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.06","ph":"7.3","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"충청남도 아산시 영인면 신현리","turb":"0.07","ph":"7.4","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"}]},{"n":"양산","cap":80000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.06","ph":"7.0","cl":"0.53","coli":"불검출","ecoli":"불검출","bac":"0","hard":"13","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.06","ph":"7.0","cl":"0.55","coli":"불검출","ecoli":"불검출","bac":"0","hard":"14","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.05","ph":"7.1","cl":"0.53","coli":"불검출","ecoli":"불검출","bac":"0","hard":"14","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.05","ph":"7.0","cl":"0.51","coli":"불검출","ecoli":"불검출","bac":"0","hard":"14","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.06","ph":"7.0","cl":"0.49","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.05","ph":"7.0","cl":"0.55","coli":"불검출","ecoli":"불검출","bac":"0","hard":"15","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.06","ph":"7.1","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"18","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.05","ph":"7.0","cl":"0.54","coli":"불검출","ecoli":"불검출","bac":"0","hard":"16","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.05","ph":"7.1","cl":"0.47","coli":"불검출","ecoli":"불검출","bac":"0","hard":"20","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.06","ph":"7.1","cl":"0.49","coli":"불검출","ecoli":"불검출","bac":"0","hard":"17","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.06","ph":"7.0","cl":"0.52","coli":"불검출","ecoli":"불검출","bac":"0","hard":"19","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"경상남도 양산시 상북면 상삼리","turb":"0.07","ph":"7.1","cl":"0.56","coli":"불검출","ecoli":"불검출","bac":"0","hard":"17","smell":"적합","taste":"적합"}]},{"n":"연초","cap":16000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.05","ph":"7.2","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.05","ph":"7.3","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.06","ph":"7.2","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"36","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.06","ph":"7.2","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"34","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-13","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.07","ph":"7.1","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"36","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-10","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.11","ph":"7.4","cl":"0.70","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.08","ph":"7.2","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.13","ph":"7.0","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"37","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.11","ph":"6.8","cl":"0.37","coli":"불검출","ecoli":"불검출","bac":"0","hard":"38","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.08","ph":"7.0","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"34","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.08","ph":"7.1","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"경상남도 거제시 연초면 덕치리","turb":"0.08","ph":"7.3","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"34","smell":"적합","taste":"적합"}]},{"n":"와부","cap":130000,"m":[{"ym":"2025-01","date":"2025-01-08","src":"호소수","loc":"경기도 남양주시","turb":"0.06","ph":"7.3","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"62","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"호소수","loc":"경기도 남양주시","turb":"0.05","ph":"7.1","cl":"1.27","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경기도 남양주시","turb":"0.04","ph":"7.1","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"61","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"경기도 남양주시","turb":"0.05","ph":"7.4","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-14","src":"호소수","loc":"경기도 남양주시","turb":"0.05","ph":"7.1","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"60","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-10","src":"호소수","loc":"경기도 남양주시","turb":"0.05","ph":"7.1","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"76","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-09","src":"호소수","loc":"경기도 남양주시","turb":"0.06","ph":"7.0","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경기도 남양주시","turb":"0.06","ph":"7.0","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"77","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"경기도 남양주시","turb":"0.05","ph":"6.9","cl":"1.04","coli":"불검출","ecoli":"불검출","bac":"0","hard":"59","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"경기도 남양주시","turb":"0.05","ph":"7.0","cl":"1.02","coli":"불검출","ecoli":"불검출","bac":"0","hard":"46","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경기도 남양주시","turb":"0.06","ph":"7.3","cl":"1.01","coli":"불검출","ecoli":"불검출","bac":"0","hard":"73","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"경기도 남양주시","turb":"0.06","ph":"7.4","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"61","smell":"적합","taste":"적합"}]},{"n":"운문","cap":16000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.04","ph":"7.4","cl":"1.09","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.05","ph":"7.3","cl":"1.08","coli":"불검출","ecoli":"불검출","bac":"0","hard":"30","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.05","ph":"7.4","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"28","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.07","ph":"7.4","cl":"1.03","coli":"불검출","ecoli":"불검출","bac":"0","hard":"29","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.05","ph":"7.0","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"28","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-05","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.05","ph":"7.2","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"30","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-02","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.06","ph":"7.2","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"29","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.21","ph":"7.1","cl":"1.08","coli":"불검출","ecoli":"불검출","bac":"0","hard":"39","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.05","ph":"6.9","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"43","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-02","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.06","ph":"6.7","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"35","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.06","ph":"7.3","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"28","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"경상북도 청도군 운문면 대천리","turb":"0.05","ph":"6.8","cl":"1.01","coli":"불검출","ecoli":"불검출","bac":"0","hard":"28","smell":"적합","taste":"적합"}]},{"n":"일산","cap":250000,"m":[{"ym":"2025-01","date":"2025-01-08","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.07","ph":"7.6","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.07","ph":"7.2","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.06","ph":"7.3","cl":"1.04","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.06","ph":"7.2","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"68","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.06","ph":"7.0","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"64","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-10","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.07","ph":"7.0","cl":"0.92","coli":"불검출","ecoli":"불검출","bac":"0","hard":"75","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-07","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.07","ph":"6.9","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"63","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-06","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.08","ph":"7.3","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"72","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.05","ph":"6.9","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"60","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.08","ph":"7.2","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"38","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.08","ph":"7.4","cl":"1.00","coli":"불검출","ecoli":"불검출","bac":"0","hard":"67","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"경기도 고양시 덕양구 대장동","turb":"0.08","ph":"7.4","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"56","smell":"적합","taste":"적합"}]},{"n":"자인","cap":40000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.04","ph":"7.3","cl":"1.13","coli":"불검출","ecoli":"불검출","bac":"0","hard":"9","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.05","ph":"7.2","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"34","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.04","ph":"7.4","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"28","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.06","ph":"7.5","cl":"1.00","coli":"불검출","ecoli":"불검출","bac":"0","hard":"30","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.07","ph":"7.1","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"28","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-05","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.05","ph":"7.4","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"29","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-02","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.06","ph":"7.0","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"30","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.06","ph":"7.1","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.10","ph":"7.1","cl":"1.27","coli":"불검출","ecoli":"불검출","bac":"0","hard":"31","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-02","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.06","ph":"6.7","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.06","ph":"7.4","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"27","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"경상북도 경산시 자인면 옥천리","turb":"0.06","ph":"7.0","cl":"0.98","coli":"불검출","ecoli":"불검출","bac":"0","hard":"28","smell":"적합","taste":"적합"}]},{"n":"천안","cap":435000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.04","ph":"7.6","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"44","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.05","ph":"7.6","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.05","ph":"7.8","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.06","ph":"7.6","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.08","ph":"7.3","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.05","ph":"7.4","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.08","ph":"7.2","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"56","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.06","ph":"7.2","cl":"0.99","coli":"불검출","ecoli":"불검출","bac":"0","hard":"49","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.06","ph":"7.2","cl":"0.99","coli":"불검출","ecoli":"불검출","bac":"0","hard":"50","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-01","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.07","ph":"7.2","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"47","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.08","ph":"7.4","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"충청남도 천안시 동남구 풍세면 미죽리","turb":"0.06","ph":"7.5","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"}]},{"n":"청주(생활)","cap":297000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.05","ph":"7.3","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"45","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.05","ph":"7.5","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"51","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.06","ph":"7.7","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.06","ph":"7.6","cl":"0.87","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.07","ph":"7.5","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.08","ph":"7.5","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.07","ph":"7.2","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"57","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.08","ph":"7.1","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"50","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.07","ph":"7.4","cl":"1.00","coli":"불검출","ecoli":"불검출","bac":"0","hard":"50","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-01","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.07","ph":"7.3","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"49","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.08","ph":"7.5","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"52","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"충청북도 청주시 서원구 성화동","turb":"0.09","ph":"7.7","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"}]},{"n":"충주","cap":230000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"하천수","loc":"","turb":"0.02","ph":"6.9","cl":"1.05","coli":"불검출","ecoli":"불검출","bac":"0","hard":"92","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"하천수","loc":"","turb":"0.04","ph":"6.8","cl":"0.88","coli":"불검출","ecoli":"불검출","bac":"0","hard":"91","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"하천수","loc":"","turb":"0.04","ph":"7.0","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"87","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"하천수","loc":"","turb":"0.05","ph":"6.9","cl":"1.09","coli":"불검출","ecoli":"불검출","bac":"0","hard":"88","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-13","src":"하천수","loc":"","turb":"0.02","ph":"7.0","cl":"0.99","coli":"불검출","ecoli":"불검출","bac":"0","hard":"92","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"하천수","loc":"","turb":"0.05","ph":"7.0","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"96","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"하천수","loc":"","turb":"0.05","ph":"7.0","cl":"0.93","coli":"불검출","ecoli":"불검출","bac":"0","hard":"98","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"하천수","loc":"","turb":"0.04","ph":"6.9","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"95","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"하천수","loc":"","turb":"0.04","ph":"6.9","cl":"0.96","coli":"불검출","ecoli":"불검출","bac":"0","hard":"97","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"하천수","loc":"","turb":"0.05","ph":"7.0","cl":"1.02","coli":"불검출","ecoli":"불검출","bac":"0","hard":"86","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-05","src":"하천수","loc":"","turb":"0.05","ph":"6.9","cl":"0.99","coli":"불검출","ecoli":"불검출","bac":"0","hard":"88","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"하천수","loc":"","turb":"0.06","ph":"7.0","cl":"0.97","coli":"불검출","ecoli":"불검출","bac":"0","hard":"91","smell":"적합","taste":"적합"}]},{"n":"평림","cap":30000,"m":[{"ym":"2025-01","date":"2025-01-07","src":"호소수","loc":"","turb":"0.09","ph":"7.1","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"39","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"호소수","loc":"","turb":"0.10","ph":"7.5","cl":"0.85","coli":"불검출","ecoli":"불검출","bac":"0","hard":"41","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"","turb":"0.07","ph":"7.6","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"45","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"","turb":"0.13","ph":"7.3","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"","turb":"0.09","ph":"7.3","cl":"0.70","coli":"불검출","ecoli":"불검출","bac":"0","hard":"40","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-10","src":"호소수","loc":"","turb":"0.08","ph":"6.9","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"41","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"","turb":"0.09","ph":"7.0","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"34","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-06","src":"호소수","loc":"","turb":"0.09","ph":"6.8","cl":"0.71","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"","turb":"0.10","ph":"7.2","cl":"0.89","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-15","src":"호소수","loc":"","turb":"0.06","ph":"7.2","cl":"0.94","coli":"불검출","ecoli":"불검출","bac":"0","hard":"33","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-12","src":"호소수","loc":"","turb":"0.09","ph":"7.1","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"32","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"","turb":"0.10","ph":"7.2","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"34","smell":"적합","taste":"적합"}]},{"n":"학야","cap":61900,"m":[{"ym":"2025-01","date":"2025-01-08","src":"호소수","loc":"","turb":"0.06","ph":"7.2","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-11","src":"호소수","loc":"","turb":"0.07","ph":"7.4","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"77","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-11","src":"호소수","loc":"","turb":"0.09","ph":"7.1","cl":"0.72","coli":"불검출","ecoli":"불검출","bac":"0","hard":"76","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"","turb":"0.07","ph":"7.1","cl":"0.57","coli":"불검출","ecoli":"불검출","bac":"0","hard":"76","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"","turb":"0.09","ph":"7.0","cl":"0.72","coli":"불검출","ecoli":"불검출","bac":"0","hard":"81","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-04","src":"호소수","loc":"","turb":"0.06","ph":"7.3","cl":"0.72","coli":"불검출","ecoli":"불검출","bac":"0","hard":"81","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"","turb":"0.08","ph":"6.9","cl":"0.56","coli":"불검출","ecoli":"불검출","bac":"0","hard":"80","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-11","src":"호소수","loc":"","turb":"0.06","ph":"7.3","cl":"0.56","coli":"불검출","ecoli":"불검출","bac":"0","hard":"66","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"","turb":"0.09","ph":"6.7","cl":"0.69","coli":"불검출","ecoli":"불검출","bac":"0","hard":"59","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-02","src":"호소수","loc":"","turb":"0.08","ph":"6.7","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-05","src":"호소수","loc":"","turb":"0.07","ph":"7.1","cl":"0.64","coli":"불검출","ecoli":"불검출","bac":"0","hard":"75","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"","turb":"0.06","ph":"7.1","cl":"0.69","coli":"불검출","ecoli":"불검출","bac":"0","hard":"79","smell":"적합","taste":"적합"}]},{"n":"화순","cap":100000,"m":[{"ym":"2025-01","date":"2025-01-08","src":"호소수","loc":"","turb":"0.04","ph":"7.2","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"26","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-04","src":"호소수","loc":"","turb":"0.04","ph":"7.4","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"29","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-05","src":"호소수","loc":"","turb":"0.03","ph":"7.5","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"27","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"","turb":"0.08","ph":"7.5","cl":"0.71","coli":"불검출","ecoli":"불검출","bac":"0","hard":"25","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-08","src":"호소수","loc":"","turb":"0.03","ph":"7.4","cl":"0.74","coli":"불검출","ecoli":"불검출","bac":"0","hard":"25","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-11","src":"호소수","loc":"","turb":"0.06","ph":"7.3","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"26","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-09","src":"호소수","loc":"","turb":"0.06","ph":"7.1","cl":"0.81","coli":"불검출","ecoli":"불검출","bac":"0","hard":"26","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"","turb":"0.06","ph":"6.9","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"24","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-03","src":"호소수","loc":"","turb":"0.05","ph":"6.8","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"24","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"","turb":"0.06","ph":"6.8","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"23","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-11","src":"호소수","loc":"","turb":"0.04","ph":"7.2","cl":"0.52","coli":"불검출","ecoli":"불검출","bac":"0","hard":"27","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-03","src":"호소수","loc":"","turb":"0.04","ph":"7.3","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"26","smell":"적합","taste":"적합"}]},{"n":"황지","cap":70000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.05","ph":"7.0","cl":"0.73","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-03","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.06","ph":"7.0","cl":"0.91","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.05","ph":"7.0","cl":"0.84","coli":"불검출","ecoli":"불검출","bac":"0","hard":"69","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.06","ph":"6.8","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"53","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.05","ph":"6.8","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"57","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.06","ph":"6.9","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"61","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-07","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.06","ph":"6.9","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-04","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.06","ph":"6.9","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-01","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.05","ph":"6.8","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"59","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-13","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.05","ph":"7.1","cl":"0.95","coli":"불검출","ecoli":"불검출","bac":"0","hard":"79","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-03","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.05","ph":"7.1","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"78","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-01","src":"호소수","loc":"강원특별자치도 태백시 황지동","turb":"0.05","ph":"7.4","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"75","smell":"적합","taste":"적합"}]},{"n":"화성","cap":260000,"m":[{"ym":"2025-01","date":"2025-01-06","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.04","ph":"7.1","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"60","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-05","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.04","ph":"7.4","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"55","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-04","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.04","ph":"7.1","cl":"0.79","coli":"불검출","ecoli":"불검출","bac":"0","hard":"54","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-01","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.05","ph":"7.3","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"72","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-12","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.05","ph":"7.1","cl":"0.78","coli":"불검출","ecoli":"불검출","bac":"0","hard":"63","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-09","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.04","ph":"7.1","cl":"0.75","coli":"불검출","ecoli":"불검출","bac":"0","hard":"70","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-08","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.04","ph":"7.0","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"73","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-05","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.05","ph":"7.0","cl":"0.86","coli":"불검출","ecoli":"불검출","bac":"0","hard":"79","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-03","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.05","ph":"6.9","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"62","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-14","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.04","ph":"7.2","cl":"0.90","coli":"불검출","ecoli":"불검출","bac":"0","hard":"41","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-04","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.04","ph":"7.5","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"68","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-03","src":"호소수","loc":"경기도 화성시 효행구 매송면 천천리","turb":"0.05","ph":"7.5","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"62","smell":"적합","taste":"적합"}]},{"n":"블루밸리정수장","cap":28500,"m":[{"ym":"2025-01","date":"2025-01-08","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.06","ph":"7.4","cl":"0.83","coli":"불검출","ecoli":"불검출","bac":"0","hard":"74","smell":"적합","taste":"적합"},{"ym":"2025-02","date":"2025-02-11","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.07","ph":"7.7","cl":"0.80","coli":"불검출","ecoli":"불검출","bac":"0","hard":"78","smell":"적합","taste":"적합"},{"ym":"2025-03","date":"2025-03-11","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.06","ph":"7.4","cl":"0.82","coli":"불검출","ecoli":"불검출","bac":"0","hard":"81","smell":"적합","taste":"적합"},{"ym":"2025-04","date":"2025-04-02","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.07","ph":"7.2","cl":"0.55","coli":"불검출","ecoli":"불검출","bac":"0","hard":"82","smell":"적합","taste":"적합"},{"ym":"2025-05","date":"2025-05-07","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.08","ph":"7.0","cl":"0.67","coli":"불검출","ecoli":"불검출","bac":"0","hard":"82","smell":"적합","taste":"적합"},{"ym":"2025-06","date":"2025-06-04","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.06","ph":"7.4","cl":"0.70","coli":"불검출","ecoli":"불검출","bac":"0","hard":"84","smell":"적합","taste":"적합"},{"ym":"2025-07","date":"2025-07-01","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.07","ph":"7.1","cl":"0.69","coli":"불검출","ecoli":"불검출","bac":"0","hard":"82","smell":"적합","taste":"적합"},{"ym":"2025-08","date":"2025-08-11","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.06","ph":"7.7","cl":"0.61","coli":"불검출","ecoli":"불검출","bac":"0","hard":"73","smell":"적합","taste":"적합"},{"ym":"2025-09","date":"2025-09-02","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.06","ph":"7.1","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"66","smell":"적합","taste":"적합"},{"ym":"2025-10","date":"2025-10-02","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.07","ph":"7.4","cl":"0.66","coli":"불검출","ecoli":"불검출","bac":"0","hard":"70","smell":"적합","taste":"적합"},{"ym":"2025-11","date":"2025-11-05","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.06","ph":"7.3","cl":"0.76","coli":"불검출","ecoli":"불검출","bac":"0","hard":"65","smell":"적합","taste":"적합"},{"ym":"2025-12","date":"2025-12-02","src":"호소수","loc":"경상북도 포항시 남구 동해면 상정리","turb":"0.06","ph":"7.6","cl":"0.77","coli":"불검출","ecoli":"불검출","bac":"0","hard":"68","smell":"적합","taste":"적합"}]}];
+
+/* ============================================================
+   수질기준: 먹는물 수질기준 및 검사 등에 관한 규칙 [별표 1]
+   <개정 2021. 9. 16.> 먹는물의 수질기준(제2조 관련)
+   ============================================================ */
+const STANDARDS = [
+  {cat:"1. 미생물에 관한 기준", items:[
+    {name:"일반세균", limit:"1 mL 중 100 CFU 이하", tag:true},
+    {name:"총 대장균군", limit:"100 mL에서 검출되지 않을 것", tag:true},
+    {name:"대장균·분원성 대장균군", limit:"100 mL에서 검출되지 않을 것", tag:true},
+    {name:"분원성 연쇄상구균·녹농균·살모넬라·쉬겔라", limit:"250 mL에서 검출되지 않을 것", sub:"샘물·먹는샘물, 염지하수·먹는염지하수, 먹는해양심층수에만 적용"},
+    {name:"아황산환원혐기성포자형성균", limit:"50 mL에서 검출되지 않을 것", sub:"샘물·먹는샘물, 염지하수·먹는염지하수, 먹는해양심층수에만 적용"},
+    {name:"여시니아균", limit:"2 L에서 검출되지 않을 것", sub:"먹는물공동시설의 물에만 적용"},
+  ]},
+  {cat:"2. 건강상 유해영향 무기물질에 관한 기준", items:[
+    {name:"납", limit:"0.01 ㎎/L 이하"},
+    {name:"불소", limit:"1.5 ㎎/L 이하", sub:"샘물·염지하수는 2.0 ㎎/L"},
+    {name:"비소", limit:"0.01 ㎎/L 이하", sub:"샘물·염지하수는 0.05 ㎎/L"},
+    {name:"셀레늄", limit:"0.01 ㎎/L 이하", sub:"염지하수는 0.05 ㎎/L"},
+    {name:"수은", limit:"0.001 ㎎/L 이하"},
+    {name:"시안", limit:"0.01 ㎎/L 이하"},
+    {name:"크롬", limit:"0.05 ㎎/L 이하"},
+    {name:"암모니아성 질소", limit:"0.5 ㎎/L 이하"},
+    {name:"질산성 질소", limit:"10 ㎎/L 이하"},
+    {name:"카드뮴", limit:"0.005 ㎎/L 이하"},
+    {name:"붕소", limit:"1.0 ㎎/L 이하"},
+    {name:"브롬산염", limit:"0.01 ㎎/L 이하"},
+    {name:"스트론튬", limit:"4 ㎎/L 이하", sub:"먹는염지하수·먹는해양심층수에만 적용"},
+    {name:"우라늄", limit:"30 ㎍/L 이하", sub:"수돗물(지하수 원수), 샘물, 먹는샘물, 먹는염지하수 등에만 적용"},
+  ]},
+  {cat:"3. 건강상 유해영향 유기물질에 관한 기준", items:[
+    {name:"페놀", limit:"0.005 ㎎/L 이하"},
+    {name:"다이아지논", limit:"0.02 ㎎/L 이하"},
+    {name:"파라티온", limit:"0.06 ㎎/L 이하"},
+    {name:"페니트로티온", limit:"0.04 ㎎/L 이하"},
+    {name:"카바릴", limit:"0.07 ㎎/L 이하"},
+    {name:"1,1,1-트리클로로에탄", limit:"0.1 ㎎/L 이하"},
+    {name:"테트라클로로에틸렌", limit:"0.01 ㎎/L 이하"},
+    {name:"트리클로로에틸렌", limit:"0.03 ㎎/L 이하"},
+    {name:"디클로로메탄", limit:"0.02 ㎎/L 이하"},
+    {name:"벤젠", limit:"0.01 ㎎/L 이하"},
+    {name:"톨루엔", limit:"0.7 ㎎/L 이하"},
+    {name:"에틸벤젠", limit:"0.3 ㎎/L 이하"},
+    {name:"크실렌", limit:"0.5 ㎎/L 이하"},
+    {name:"1,1-디클로로에틸렌", limit:"0.03 ㎎/L 이하"},
+    {name:"사염화탄소", limit:"0.002 ㎎/L 이하"},
+    {name:"1,2-디브로모-3-클로로프로판", limit:"0.003 ㎎/L 이하"},
+    {name:"1,4-다이옥산", limit:"0.05 ㎎/L 이하"},
+  ]},
+  {cat:"4. 소독제 및 소독부산물질에 관한 기준", items:[
+    {name:"잔류염소(유리잔류염소)", limit:"4.0 ㎎/L 이하", tag:true},
+    {name:"총트리할로메탄", limit:"0.1 ㎎/L 이하"},
+    {name:"클로로포름", limit:"0.08 ㎎/L 이하"},
+    {name:"브로모디클로로메탄", limit:"0.03 ㎎/L 이하"},
+    {name:"디브로모클로로메탄", limit:"0.1 ㎎/L 이하"},
+    {name:"클로랄하이드레이트", limit:"0.03 ㎎/L 이하"},
+    {name:"디브로모아세토니트릴", limit:"0.1 ㎎/L 이하"},
+    {name:"디클로로아세토니트릴", limit:"0.09 ㎎/L 이하"},
+    {name:"트리클로로아세토니트릴", limit:"0.004 ㎎/L 이하"},
+    {name:"할로아세틱에시드(3종 합)", limit:"0.1 ㎎/L 이하"},
+    {name:"포름알데히드", limit:"0.5 ㎎/L 이하"},
+  ]},
+  {cat:"5. 심미적(審美的) 영향물질에 관한 기준", items:[
+    {name:"경도", limit:"1,000 ㎎/L 이하", sub:"수돗물은 300 ㎎/L", tag:true},
+    {name:"과망간산칼륨 소비량", limit:"10 ㎎/L 이하"},
+    {name:"냄새와 맛", limit:"소독으로 인한 냄새·맛 이외의 냄새·맛이 없을 것", tag:true},
+    {name:"동", limit:"1 ㎎/L 이하"},
+    {name:"색도", limit:"5도 이하"},
+    {name:"세제(음이온 계면활성제)", limit:"0.5 ㎎/L 이하"},
+    {name:"수소이온 농도", limit:"pH 5.8 이상 8.5 이하", tag:true},
+    {name:"아연", limit:"3 ㎎/L 이하"},
+    {name:"염소이온", limit:"250 ㎎/L 이하", sub:"염지하수는 적용하지 않음"},
+    {name:"증발잔류물", limit:"500 ㎎/L 이하", sub:"수돗물 기준"},
+    {name:"철", limit:"0.3 ㎎/L 이하", sub:"샘물·염지하수는 적용하지 않음"},
+    {name:"망간", limit:"0.3 ㎎/L 이하", sub:"수돗물은 0.05 ㎎/L"},
+    {name:"탁도", limit:"1 NTU 이하", sub:"수돗물은 0.5 NTU", tag:true},
+    {name:"황산이온", limit:"200 ㎎/L 이하"},
+    {name:"알루미늄", limit:"0.2 ㎎/L 이하"},
+  ]},
+  {cat:"6. 방사능에 관한 기준", items:[
+    {name:"세슘(Cs-137)", limit:"4.0 mBq/L 이하", sub:"염지하수에만 적용"},
+    {name:"스트론튬(Sr-90)", limit:"3.0 mBq/L 이하", sub:"염지하수에만 적용"},
+    {name:"삼중수소", limit:"6.0 Bq/L 이하", sub:"염지하수에만 적용"},
+  ]},
+];
+
+/* ============================================================
+   유틸
+   ============================================================ */
+const fmtYM = ym => { const [y,m]=ym.split("-"); return `${y}년 ${Number(m)}월`; };
+const fmtDate = d => d ? d.replaceAll("-",".") : "";
+const dispName = n => n.endsWith("정수장") ? n : n + " 정수장";
+const num = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+const phIn = v => v!==null && v>=5.8 && v<=8.5;
+
+const SVG = {
+  circleCheck:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+  chevron:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+};
+
+/* ============================================================
+   상태
+   ============================================================ */
+const ordered = FACILITIES.slice().sort((a,b)=>b.cap-a.cap);
+let current = ordered.find(f=>f.n==="성남") ? "성남" : ordered[0].n;
+let currentTab = "results";
+const fac = n => FACILITIES.find(f=>f.n===n);
+
+/* ============================================================
+   헤더 우측 컨트롤
+   ============================================================ */
+function renderControls(){
+  const c = document.getElementById("hdControls");
+  if(currentTab!=="results"){ c.innerHTML=""; return; }
+  const f = fac(current); const latest = f.m[f.m.length-1];
+  c.innerHTML =
+    `<span class="date-badge">채수일 ${fmtDate(latest.date)}</span>`+
+    `<div class="select" id="select">
+       <button class="select-trigger" id="selTrigger" aria-haspopup="listbox">
+         <span class="val">${dispName(current)}</span>
+         <span class="chev">${SVG.chevron}</span>
+       </button>
+       <div class="select-menu" id="selMenu" role="listbox">
+         ${ordered.map(o=>`<div class="opt ${o.n===current?"sel":""}" data-name="${o.n}">
+              <span>${dispName(o.n)}</span><span class="cap">${o.cap.toLocaleString()} ㎥/일</span></div>`).join("")}
+       </div>
+     </div>`;
+  const sel=document.getElementById("select");
+  const trig=document.getElementById("selTrigger");
+  const menu=document.getElementById("selMenu");
+  trig.addEventListener("click",e=>{e.stopPropagation();menu.classList.toggle("open");});
+  menu.addEventListener("click",e=>{
+    const opt=e.target.closest(".opt"); if(!opt)return;
+    current=opt.dataset.name; menu.classList.remove("open");
+    renderResults(); renderControls(); fit();
+  });
+}
+document.addEventListener("click",()=>{const m=document.getElementById("selMenu"); if(m)m.classList.remove("open");});
+
+/* ============================================================
+   검사결과 화면
+   ============================================================ */
+function metricCard(cfg){
+  const b = cfg.within
+    ? `<span class="badge pos">기준 이내</span>`
+    : `<span class="badge neg">기준 초과</span>`;
+  let gauge = "";
+  if(cfg.gauge==="bar"){
+    const pct = Math.min(100, (cfg.value/cfg.limit)*100);
+    const w = pct<=0 ? 6 : (pct<3 ? 6 : pct);
+    gauge =
+      `<div class="gauge"><div class="gauge-fill" style="width:${w}%"></div></div>
+       <div class="legend"><span>${cfg.lo}</span><span>${cfg.mid}</span><span>${cfg.hi}</span></div>`;
+  } else if(cfg.gauge==="dot"){
+    const pct = Math.max(0, Math.min(100, ((cfg.value-cfg.min)/(cfg.max-cfg.min))*100));
+    gauge =
+      `<div class="gauge"><div class="gauge-dot" style="left:${pct}%"></div></div>
+       <div class="legend"><span>${cfg.lo}</span><span>${cfg.mid}</span><span>${cfg.hi}</span></div>`;
+  } else {
+    gauge = `<div class="m-special">${cfg.special.map(s=>`<div>${s}</div>`).join("")}</div>`;
+  }
+  const unit = cfg.unit ? `<span class="m-unit">${cfg.unit}</span>` : "";
+  return `<div class="card metric">
+      <div class="m-desc">${cfg.desc}</div>
+      <div class="m-name">${cfg.name}</div>
+      <div class="m-valrow">
+        <div class="m-valwrap"><span class="m-val">${cfg.display}</span>${unit}</div>
+        ${b}
+      </div>
+      <div class="m-gaugearea">${gauge}</div>
+    </div>`;
+}
+
+function renderResults(){
+  const f = fac(current);
+  const latest = f.m[f.m.length-1];
+  const ph=num(latest.ph), turb=num(latest.turb), cl=num(latest.cl);
+  const coliOk = latest.coli==="불검출" && latest.ecoli==="불검출";
+  const cards = [
+    {ok: phIn(ph)}, {ok: turb!==null&&turb<=0.5}, {ok: cl!==null&&cl<=4.0}, {ok: coliOk}
+  ];
+  const within = cards.filter(c=>c.ok).length;
+  const allOk = within===4;
+
+  const detail = [
+    `${fmtYM(latest.ym)} 검사`,
+    dispName(current),
+    latest.loc ? latest.loc : null,
+    `수원 ${latest.src}`
+  ].filter(Boolean).join(" · ");
+
+  const banner =
+    `<div class="banner ${allOk?"":"neg"}">
+       <div class="b-icon">${SVG.circleCheck}</div>
+       <div class="b-title">${allOk?"검사한 4개 항목 모두 기준 이내입니다":`4개 항목 중 ${within}개가 기준 이내입니다`}</div>
+       <div class="b-detail">${detail}</div>
+     </div>`;
+
+  const metrics = [
+    metricCard({
+      desc:"산성 · 알칼리성 정도", name:"수소이온농도 (pH)", display:latest.ph, unit:"",
+      within:cards[0].ok, gauge:"dot", value:ph, min:5.8, max:8.5,
+      lo:"5.8", mid:"기준 5.8~8.5", hi:"8.5"
+    }),
+    metricCard({
+      desc:"물이 흐린 정도", name:"탁도", display:latest.turb, unit:"NTU",
+      within:cards[1].ok, gauge:"bar", value:turb, limit:0.5,
+      lo:"0", mid:"기준 0.5 이하", hi:"0.5"
+    }),
+    metricCard({
+      desc:"남아 있는 소독 성분", name:"잔류염소", display:latest.cl, unit:"mg/L",
+      within:cards[2].ok, gauge:"bar", value:cl, limit:4.0,
+      lo:"0", mid:"기준 4.0 이하", hi:"4.0"
+    }),
+    metricCard({
+      desc:"오염 여부를 알려 주는 세균", name:"대장균", display:coliOk?"불검출":"검출", unit:"",
+      within:cards[3].ok, gauge:"none",
+      special:["총대장균군 · 대장균/분원성대장균군","기준 100 mL에서 불검출"]
+    })
+  ].join("");
+
+  const items = [
+    {name:"일반세균", limit:"기준 100 이하", val:`${latest.bac} CFU/mL`, ok:num(latest.bac)<=100},
+    {name:"경도", limit:"기준 300 이하", val:`${latest.hard} mg/L`, ok:num(latest.hard)<=300},
+    {name:"냄새", limit:"기준 이상한 냄새 없음", val:latest.smell, ok:latest.smell==="적합"},
+    {name:"맛", limit:"기준 이상한 맛 없음", val:latest.taste, ok:latest.taste==="적합"},
+  ].map(it=>`<div class="rowitem">
+      <div class="ri-left"><span class="ri-name">${it.name}</span><span class="ri-limit">${it.limit}</span></div>
+      <div class="ri-right"><span class="ri-val">${it.val}</span>
+        <span class="ri-check ${it.ok?"":"neg"}">${SVG.check}</span></div>
+    </div>`).join("");
+
+  const other =
+    `<div class="card othercard">
+       <div class="c-title">함께 검사한 항목</div>
+       <div class="c-desc">${fmtYM(latest.ym)} 검사</div>
+       <div class="items" id="otherItems">${items}</div>
+     </div>`;
+
+  document.getElementById("viewResults").innerHTML =
+    banner +
+    `<div class="metrics">${metrics}</div>` +
+    `<div class="bottom">
+       <div class="card chartcard">
+         <div class="c-title">탁도 12개월 변화</div>
+         <div class="c-desc">2025년 1월~12월 · 점선은 먹는물 수질기준 0.5 NTU</div>
+         <div class="chart-area" id="chartArea"></div>
+       </div>
+       ${other}
+     </div>` +
+    `<div class="footer">자료: 공공데이터포털 「한국수자원공사_법정수질검사결과_먹는물_정수장」(2025년 1~12월) · 기준: 먹는물 수질기준 및 검사 등에 관한 규칙 별표 1(수돗물)</div>`;
+
+  drawChart(f);
+}
+
+/* ============================================================
+   차트 (탁도 12개월)
+   ============================================================ */
+function monotonePath(pts){
+  const n=pts.length;
+  const dx=[],dy=[],slope=[];
+  for(let i=0;i<n-1;i++){ dx[i]=pts[i+1].x-pts[i].x; dy[i]=pts[i+1].y-pts[i].y; slope[i]=dy[i]/dx[i]; }
+  const m=[];
+  m[0]=slope[0]; m[n-1]=slope[n-2];
+  for(let i=1;i<n-1;i++){
+    if(slope[i-1]*slope[i]<=0) m[i]=0;
+    else m[i]=(slope[i-1]+slope[i])/2;
+  }
+  for(let i=0;i<n-1;i++){
+    if(slope[i]===0){ m[i]=0; m[i+1]=0; }
+    else{
+      const a=m[i]/slope[i], b=m[i+1]/slope[i];
+      const s=a*a+b*b;
+      if(s>9){ const t=3/Math.sqrt(s); m[i]=t*a*slope[i]; m[i+1]=t*b*slope[i]; }
+    }
+  }
+  let d=`M ${pts[0].x} ${pts[0].y}`;
+  for(let i=0;i<n-1;i++){
+    const h=dx[i];
+    const c1x=pts[i].x+h/3, c1y=pts[i].y+m[i]*h/3;
+    const c2x=pts[i+1].x-h/3, c2y=pts[i+1].y-m[i+1]*h/3;
+    d+=` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${pts[i+1].x.toFixed(2)} ${pts[i+1].y.toFixed(2)}`;
+  }
+  return d;
+}
+
+function drawChart(f){
+  const area=document.getElementById("chartArea");
+  if(!area)return;
+  const W=757, H=142;
+  const x0=34, x1=W-12, yTop=22, yBot=118;
+  const yMax=0.6;
+  const yy=v=>yBot-(v/yMax)*(yBot-yTop);
+  const pts=f.m.map((mm,i)=>({ x:x0+i*(x1-x0)/11, y:yy(num(mm.turb)||0), v:num(mm.turb), label:mm.ym }));
+  const line=monotonePath(pts);
+  const areaPath=`${line} L ${pts[pts.length-1].x} ${yBot} L ${pts[0].x} ${yBot} Z`;
+
+  let grid="", ylabels="";
+  for(let t=0;t<=6;t++){
+    const v=t*0.1, y=yy(v);
+    grid+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#E5E5E5" stroke-opacity="0.5" stroke-width="1"/>`;
+    ylabels+=`<text x="${x0-6}" y="${y+4}" text-anchor="end" font-size="12" fill="#737373">${v.toFixed(1)}</text>`;
+  }
+  let xlabels="";
+  for(let i=0;i<12;i++){
+    xlabels+=`<text x="${pts[i].x}" y="138" text-anchor="middle" font-size="15" fill="#737373">${i+1}월</text>`;
+  }
+  let dots="";
+  for(const p of pts) dots+=`<circle cx="${p.x}" cy="${p.y}" r="3" fill="#0089D0"/>`;
+
+  const yRef=yy(0.5);
+  area.innerHTML=`
+   <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+     ${grid}
+     ${ylabels}
+     <path d="${areaPath}" fill="#0089D0" fill-opacity="0.18"/>
+     <path d="${line}" fill="none" stroke="#0089D0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+     <line x1="${x0}" y1="${yRef}" x2="${x1}" y2="${yRef}" stroke="#E7000B" stroke-width="1" stroke-dasharray="6 4"/>
+     <text x="${x1}" y="${yRef-5}" text-anchor="end" font-size="12" fill="#E7000B">기준 0.5 NTU</text>
+     ${dots}
+     ${xlabels}
+     <rect id="overlay" x="${x0}" y="0" width="${x1-x0}" height="${H}" fill="transparent"/>
+   </svg>
+   <div class="tooltip" id="chartTip"></div>`;
+
+  const svg=area.querySelector("svg");
+  const tip=document.getElementById("chartTip");
+  const overlay=document.getElementById("overlay");
+  overlay.addEventListener("mousemove",e=>{
+    const rect=svg.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(W/rect.width);
+    let idx=Math.round((mx-x0)/((x1-x0)/11));
+    idx=Math.max(0,Math.min(11,idx));
+    const p=pts[idx];
+    tip.innerHTML=`${fmtYM(p.label)} · <b>${p.v} NTU</b>`;
+    tip.style.left=(p.x/W*area.clientWidth)+"px";
+    tip.style.top=(p.y/H*area.clientHeight)+"px";
+    tip.style.opacity="1";
+  });
+  overlay.addEventListener("mouseleave",()=>{tip.style.opacity="0";});
+}
+
+/* ============================================================
+   수질기준 화면
+   ============================================================ */
+function renderStandards(){
+  const cards = STANDARDS.map(sec=>`
+    <div class="card std-card">
+      <div class="cat-title">${sec.cat}</div>
+      ${sec.items.map(it=>`
+        <div class="std-row">
+          <div class="std-name">${it.name}${it.tag?`<span class="tag">리포트 지표</span>`:""}</div>
+          <div class="std-limit">${it.limit}${it.sub?`<span class="sub">${it.sub}</span>`:""}</div>
+        </div>`).join("")}
+    </div>`).join("");
+
+  document.getElementById("viewStandards").innerHTML=`
+    <div class="std-head">
+      <div class="std-title">먹는물 수질기준</div>
+      <div class="std-sub">「먹는물 수질기준 및 검사 등에 관한 규칙」[별표 1] · 먹는물의 수질기준(제2조 관련) · &lt;개정 2021. 9. 16.&gt;</div>
+      <div class="std-note">
+        <span class="dot"></span>
+        <span>수도꼭지 수돗물에는 <b>수소이온농도(pH) · 탁도 · 잔류염소 · 대장균</b> 네 항목과 함께 일반세균 · 경도 · 냄새 · 맛을 법정 수질검사 항목으로 적용합니다. 아래 <b>「리포트 지표」</b> 표시는 「검사결과」 화면에 표시되는 항목입니다.</span>
+      </div>
+    </div>
+    <div class="std-grid">${cards}</div>
+    <div class="std-foot">출처: 국가법령정보센터 「먹는물 수질기준 및 검사 등에 관한 규칙」[별표 1] (개정 2021. 9. 16.)</div>`;
+}
+
+/* ============================================================
+   탭 / 스케일
+   ============================================================ */
+function setTab(tab){
+  currentTab=tab;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  document.getElementById("viewResults").hidden = tab!=="results";
+  document.getElementById("viewStandards").hidden = tab!=="standards";
+  renderControls();
+  fit();
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+
+function fit(){
+  const stage=document.getElementById("stage");
+  const viewer=document.getElementById("viewer");
+  const vw=window.innerWidth, vh=window.innerHeight;
+  let s=Math.min(1,(vw-32)/1280);
+  if(currentTab==="results") s=Math.min(s,(vh-32)/720);
+  stage.style.transform=`scale(${s})`;
+  const H=stage.offsetHeight;
+  viewer.style.width=(1280*s)+"px";
+  viewer.style.height=(H*s)+"px";
+}
+window.addEventListener("resize",fit);
+
+/* ============================================================
+   시작
+   ============================================================ */
+renderResults();
+renderStandards();
+renderControls();
+fit();
+</script>
+</body>
+</html>
