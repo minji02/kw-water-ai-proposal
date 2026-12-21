@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WATER FIT · 페르소나</title>
+<style>
+  :root{
+    --bg:#F8FAFD;
+    --surface:#FFFFFF;
+    --border:#E5E5E5;
+    --muted:#F5F5F5;
+    --text:#0A0A0A;
+    --text-2:#737373;
+    --primary:#006DBD;
+    --primary-tint:rgba(0,109,189,0.08);
+    --on-primary:#FAFAFA;
+    --ring:0 0 0 1px rgba(10,10,10,0.10);
+    --pos-bg:#ECFDF5;
+    --pos-badge:#007A55;
+    --warn-bg:#FFF7E6;
+    --warn-badge:#8A5A00;
+    --neg-bg:#FEF2F2;
+    --neg:#C10007;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard Variable","Pretendard","Geist Variable","Geist",
+      -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",
+      "Noto Sans KR","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    font-size:16px;
+    line-height:1.6;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 30px 60px;}
+
+  /* Header */
+  .hd{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--border);}
+  .hd-left{display:flex;align-items:center;gap:15px;min-width:0;}
+  .logo{
+    width:50px;height:50px;flex:0 0 50px;border-radius:17.5px;background:var(--primary);
+    display:flex;align-items:center;justify-content:center;color:var(--on-primary);
+  }
+  .logo svg{width:25px;height:25px;display:block;}
+  .hd-title{font-size:22px;font-weight:700;line-height:1.25;}
+  .hd-sub{font-size:14px;color:var(--text-2);}
+  .hd-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .badge{
+    display:inline-flex;align-items:center;height:25px;padding:0 10px;border-radius:999px;
+    font-size:13px;font-weight:500;background:var(--muted);color:var(--text-2);white-space:nowrap;
+  }
+  .badge.pos{background:var(--pos-bg);color:var(--pos-badge);}
+  .badge.warn{background:var(--warn-bg);color:var(--warn-badge);}
+
+  /* Intro */
+  .intro{margin:20px 0 0;}
+  .intro h1{font-size:22px;font-weight:700;margin:0 0 6px;}
+  .intro p{margin:0;color:var(--text-2);font-size:14px;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;color:var(--text-2);}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+
+  /* Grid */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px;}
+  .card{background:var(--surface);border-radius:17.5px;box-shadow:var(--ring);padding:22px 24px;min-width:0;}
+  .card-head{display:flex;align-items:flex-start;gap:14px;}
+  .avatar{
+    width:52px;height:52px;flex:0 0 52px;border-radius:17.5px;background:var(--primary-tint);
+    color:var(--primary);display:flex;align-items:center;justify-content:center;
+    font-size:19px;font-weight:700;
+  }
+  .who{min-width:0;flex:1;}
+  .name{font-size:19px;font-weight:700;line-height:1.3;}
+  .role{font-size:13.5px;color:var(--text-2);}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;}
+  .tag{font-size:12px;border:1px solid var(--border);border-radius:999px;padding:3px 9px;color:var(--text-2);white-space:nowrap;}
+  .tag.scene{border-color:transparent;background:var(--primary-tint);color:var(--primary);font-weight:600;}
+
+  .quote{
+    margin:16px 0 0;padding:11px 12px;border-left:3px solid var(--primary);
+    background:#F4F8FC;border-radius:0 9px 9px 0;font-size:14px;color:#123; 
+  }
+  .quote b{font-weight:600;}
+
+  .sec{margin-top:16px;}
+  .sec h3{
+    font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--text-2);
+    margin:0 0 7px;text-transform:none;
+  }
+  ul{margin:0;padding-left:18px;}
+  li{margin:3px 0;font-size:14px;}
+  li::marker{color:var(--text-2);}
+  .pain li::marker{color:var(--neg);}
+  .uses{display:flex;flex-wrap:wrap;gap:6px;}
+  .uses span{font-size:12.5px;background:var(--muted);border-radius:6px;padding:4px 8px;color:#333;}
+  .metric{
+    margin-top:16px;padding-top:13px;border-top:1px solid var(--border);
+    display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--text-2);
+  }
+  .metric b{color:var(--text);font-weight:600;}
+
+  /* Note */
+  .note{margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+  .note .card{background:var(--surface);}
+  .note h2{font-size:17px;font-weight:700;margin:0 0 8px;}
+  .note p{margin:0 0 8px;font-size:14px;color:var(--text-2);}
+  .note ul{padding-left:18px;}
+  .note li{font-size:14px;}
+  .foot{margin-top:24px;color:var(--text-2);font-size:12.5px;border-top:1px solid var(--border);padding-top:14px;}
+
+  @media (max-width:900px){
+    .wrap{padding:18px 16px 40px;}
+    .grid,.note{grid-template-columns:1fr;gap:14px;}
+    .card{padding:18px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd">
+    <div class="hd-left">
+      <div class="logo" aria-hidden="true">
+        <svg fill="none" height="25" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="25">
+          <path d="M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0c0-5-4-8-7-13Z"></path>
+          <path d="M8 15c0 2 1 3 3 4"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="hd-title">WATER FIT · 페르소나</div>
+        <div class="hd-sub">시설 물관리 관리자 대시보드 사용자 가설 4종</div>
+      </div>
+    </div>
+    <div class="hd-right">
+      <span class="badge warn">인터뷰 전 가설</span>
+      <span class="badge">시연 시설 3곳 기준</span>
+    </div>
+  </header>
+
+  <section class="intro">
+    <h1>누가 이 화면을 쓰는가</h1>
+    <p>WATER FIT 관리자 대시보드(통합 상황판·물 재해 진단·물 사용 효율·진단 이력·데이터 연동)를 쓰는 사람을 담당 시설 기준으로 나눴습니다. 각 페르소나의 불편은 5대 아젠다의 불편 예시에서 가져왔고, 실제 사용자 인터뷰로 확인이 필요합니다.</p>
+    <div class="legend">
+      <span><i style="background:#006DBD"></i>담당 시설</span>
+      <span><i style="background:#C10007"></i>불편(가설)</span>
+      <span><i style="background:#007A55"></i>이 화면에서 쓰는 기능</span>
+    </div>
+  </section>
+
+  <div class="grid">
+
+    <!-- 1 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="avatar" aria-hidden="true">영식</div>
+        <div class="who">
+          <div class="name">시설관리자 영식 · 45</div>
+          <div class="role">A동 기숙사 시설 담당 · 현장 1인 점검 체계</div>
+          <div class="tags">
+            <span class="tag scene">주 시나리오 · 한파·동파 / 배관 누수</span>
+            <span class="tag">야간·주말 단독 대응</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="quote">"결국 <b>'오늘 어디부터 볼까'</b>가 문제예요. 숫자만 많으면 오히려 못 봐요."</p>
+
+      <div class="sec">
+        <h3>목표</h3>
+        <ul>
+          <li>한파 예보가 뜨면 노출배관·계량기함 점검 순서를 당일 안에 정한다</li>
+          <li>점검·조치 내용을 다음 사람이 볼 수 있게 남긴다</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h3>불편 (가설)</h3>
+        <ul class="pain">
+          <li>위험 신호가 여러 곳에서 들어와 우선순위 판단이 어렵다</li>
+          <li>눈에 보이지 않는 누수를 뒤늦게 발견한다 (아젠다 03-04)</li>
+          <li>점검 이력이 개인 메모·구두 인수인계로 흩어져 있다</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h3>이 화면에서 쓰는 기능</h3>
+        <div class="uses">
+          <span>통합 상황판 지표 4개</span>
+          <span>구역별 점검 현황</span>
+          <span>위험 추이 차트</span>
+          <span>진단 이력 CSV</span>
+        </div>
+      </div>
+
+      <div class="metric">
+        <span>성공 지표 · <b>진단 기록 수</b>, <b>위험 알림 → 점검 완료 시간</b></span>
+      </div>
+    </article>
+
+    <!-- 2 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="avatar" aria-hidden="true">미경</div>
+        <div class="who">
+          <div class="name">공동주택 관리소장 미경 · 52</div>
+          <div class="role">B동 공동주택 관리소 · 입주민 민원 창구</div>
+          <div class="tags">
+            <span class="tag scene">주 시나리오 · 배관 누수 / 집중호우·침수</span>
+            <span class="tag">저지대 지하주차장</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="quote">"입주민은 <b>'새는 거 아니냐'</b>부터 물어요. 보여줄 화면이 없으면 설명이 안 됩니다."</p>
+
+      <div class="sec">
+        <h3>목표</h3>
+        <ul>
+          <li>관리비 인상 문의에 숫자로 답한다 (요금 급증 원인, 아젠다 03-02)</li>
+          <li>안 보이는 누수를 계량기 미사용 시간대 유량으로 조기에 잡는다</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h3>불편 (가설)</h3>
+        <ul class="pain">
+          <li>"요금이 왜 올랐냐"는 민원에 제시할 근거가 없다</li>
+          <li>사람이 매일 미사용 유량을 확인할 수 없다</li>
+          <li>호우 때 지하주차장 차량 대피 시점 판단이 애매하다 (아젠다 04-04)</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h3>이 화면에서 쓰는 기능</h3>
+        <div class="uses">
+          <span>누수 의심 지수</span>
+          <span>절감 효과 분석</span>
+          <span>센서 미사용 유량 연동</span>
+          <span>리포트 인쇄</span>
+        </div>
+      </div>
+
+      <div class="metric">
+        <span>성공 지표 · <b>민원 응대용 인쇄 수</b>, <b>누수 알림 조치율</b></span>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="avatar" aria-hidden="true">준호</div>
+        <div class="who">
+          <div class="name">공공시설 담당 준호 · 34</div>
+          <div class="role">C동 공공시설 담당 · 보고·점검 문서 담당</div>
+          <div class="tags">
+            <span class="tag scene">주 시나리오 · 복합 위험 / 침수</span>
+            <span class="tag">특보-시설 상태 연결 안 됨</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="quote">"현장은 다녀왔는데, <b>보고할 때 숫자가 없어서</b> 매번 다시 만듭니다."</p>
+
+      <div class="sec">
+        <h3>목표</h3>
+        <ul>
+          <li>점검·조치를 상급 보고 양식으로 5분 안에 만든다</li>
+          <li>시설 3곳을 같은 기준으로 비교해 우선순위를 정한다</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h3>불편 (가설)</h3>
+        <ul class="pain">
+          <li>보고서를 엑셀과 사진으로 손으로 조립한다</li>
+          <li>시설 간 위험을 같은 기준으로 비교할 근거가 없다</li>
+          <li>재난문자·특보와 우리 시설 상태가 연결되지 않는다 (아젠다 04-03)</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h3>이 화면에서 쓰는 기능</h3>
+        <div class="uses">
+          <span>진단 이력 표</span>
+          <span>CSV 저장</span>
+          <span>리포트 인쇄</span>
+          <span>시설 전환(A/B/C동)</span>
+        </div>
+      </div>
+
+      <div class="metric">
+        <span>성공 지표 · <b>보고서 작성 시간 단축</b>, <b>CSV 내려받기 수</b></span>
+      </div>
+    </article>
+
+    <!-- 4 -->
+    <article class="card">
+      <div class="card-head">
+        <div class="avatar" aria-hidden="true">상철</div>
+        <div class="who">
+          <div class="name">시설팀장 상철 · 50</div>
+          <div class="role">시설 운영·예산 의사결정 · 도입 효과 판단</div>
+          <div class="tags">
+            <span class="tag scene">전체 시나리오 · 우선순위 결정</span>
+            <span class="tag">개선 전후 실측</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="quote">"센서를 붙이는 건 쉽습니다. <b>그 숫자로 예산을 설명하는 게</b> 어렵죠."</p>
+
+      <div class="sec">
+        <h3>목표</h3>
+        <ul>
+          <li>어느 시설에 보온·배수·계량기 교체 예산을 먼저 넣을지 근거를 갖는다</li>
+          <li>개선 전후 효과를 실측으로 확인해 다음 해 계획에 반영한다</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h3>불편 (가설)</h3>
+        <ul class="pain">
+          <li>위험은 체감으로 알지만 예산은 숫자로 요구된다</li>
+          <li>개선 효과를 증명할 전후 데이터가 없다</li>
+          <li>기상·센서 연동이 담당자 개인 역량에 달려 있다</li>
+        </ul>
+      </div>
+
+      <div class="sec">
+        <h3>이 화면에서 쓰는 기능</h3>
+        <div class="uses">
+          <span>데이터 연동 설정</span>
+          <span>ML 지표·현황</span>
+          <span>현장 데이터 재학습</span>
+          <span>진단 이력 추세</span>
+        </div>
+      </div>
+
+      <div class="metric">
+        <span>성공 지표 · <b>개선 전후 실측 비교 건수</b>, <b>시설별 위험 순위 근거 확보</b></span>
+      </div>
+    </article>
+
+  </div>
+
+  <section class="note">
+    <div class="card">
+      <h2>검증 방법 (인터뷰 3문항)</h2>
+      <p>아래 문항으로 가설을 확인합니다. 답이 나오지 않으면 페르소나를 버립니다.</p>
+      <ul>
+        <li>지난겨울(또는 지난 장마) 가장 곤란했던 순간은 언제였고, 그때 무엇을 보고 판단했나요?</li>
+        <li>그 판단을 다른 사람에게 설명할 때 어떤 자료를 썼나요?</li>
+        <li>화면을 보여준다면 어떤 숫자 하나만 남기고 싶나요?</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>읽는 원칙</h2>
+      <p>아젠다 문서와 대시보드가 지키는 원칙을 페르소나에도 그대로 적용합니다.</p>
+      <ul>
+        <li>불편은 가설이다. 출처(아젠다 번호)를 붙여 관리한다.</li>
+        <li>없는 데이터를 지어내지 않는다. 빈 값은 빈 값으로 둔다.</li>
+        <li>"안전하다"고 단정하지 않고 "기준 이내·점검 필요"까지만 말한다.</li>
+        <li>시연 시설 3곳(A동 기숙사 · B동 공동주택 · C동 공공시설) 기준이며 실제 시설이 아니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="foot">
+    WATER FIT · 관리자 대시보드 페르소나 가설 v1 · 불편 출처: water-agenda-pain-points.md(5대 아젠다) · 화면 구성: TalkFile WATER FIT 관리자 대시보드 가상시연 · 색·글꼴: DESIGN.md 토큰
+  </div>
+
+</div>
+</body>
+</html>
