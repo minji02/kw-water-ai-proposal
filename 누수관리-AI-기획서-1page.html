@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-water 누수관리 AI 업무 자동화 — 1페이지 기획서</title>
+<style>
+  :root{
+    --bg:#F8FAFD;
+    --surface:#FFFFFF;
+    --border:#E5E5E5;
+    --muted:#F5F5F5;
+    --text:#0A0A0A;
+    --text-2:#737373;
+    --primary:#006DBD;
+    --primary-tint:rgba(0,109,189,0.08);
+    --pos-bg:#ECFDF5;
+    --pos-title:#004F3B;
+    --warn-bg:#FFF7E6;
+    --warn-badge:#8A5A00;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#E9EEF4;
+    color:var(--text);
+    font-family:"Pretendard Variable","Pretendard","Geist Variable","Geist",
+      -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",
+      "Noto Sans KR","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.45;
+  }
+  .page{
+    width:210mm; min-height:297mm; margin:16px auto; padding:9mm 11mm 8mm;
+    background:var(--surface);
+    box-shadow:0 2px 12px rgba(10,10,10,0.12);
+    font-size:8.8pt;
+    display:flex; flex-direction:column; gap:5px;
+  }
+  .head{display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--primary); padding-bottom:6px;}
+  .kicker{font-size:8pt; font-weight:800; letter-spacing:.08em; color:var(--primary);}
+  h1{font-size:17pt; line-height:1.2; margin:2px 0 0; letter-spacing:-0.02em;}
+  .head .meta{font-size:7.6pt; color:var(--text-2); text-align:right; line-height:1.5;}
+  .lead{
+    background:var(--primary-tint); border-left:3px solid var(--primary);
+    border-radius:6px; padding:7px 10px; font-size:9.6pt; font-weight:700;
+  }
+  h2{font-size:10.5pt; margin:0 0 4px; letter-spacing:-0.01em; display:flex; align-items:center; gap:6px;}
+  h2::before{content:""; width:4px; height:12px; background:var(--primary); border-radius:2px; display:inline-block;}
+  .grid{display:grid; gap:6px;}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  .card{border:1px solid var(--border); border-radius:7px; padding:7px 9px; background:#fff;}
+  .card .t{font-weight:800; font-size:8.6pt; margin-bottom:2px;}
+  .card .b{font-size:8.2pt; color:#374151; line-height:1.42;}
+  .card .s{font-size:7pt; color:var(--text-2); margin-top:3px;}
+  .pill{display:inline-block; font-size:7pt; font-weight:800; padding:1px 6px; border-radius:999px; background:var(--muted); color:var(--text-2); vertical-align:1px;}
+  .pill.ok{background:var(--pos-bg); color:var(--pos-title);}
+  .pill.warn{background:var(--warn-bg); color:var(--warn-badge);}
+  table{width:100%; border-collapse:collapse; font-size:8pt;}
+  th,td{padding:3.5px 6px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+  th{font-size:7.2pt; color:var(--text-2); background:#FAFBFC; font-weight:800;}
+  td.k{font-weight:800; white-space:nowrap;}
+  .score{font-weight:800; color:var(--primary);}
+  .warnbox{background:var(--warn-bg); border-left:3px solid var(--warn-badge); border-radius:6px; padding:6px 9px; font-size:8pt;}
+  .kpi{display:grid; grid-template-columns:repeat(3,1fr); gap:4px;}
+  .kpi div{border:1px solid var(--border); border-radius:6px; padding:4px 7px; font-size:7.8pt; background:#fff;}
+  .kpi b{color:var(--primary);}
+  .flow{display:flex; gap:4px; align-items:stretch; flex-wrap:nowrap;}
+  .step{flex:1; border:1px solid var(--border); border-radius:6px; padding:5px 6px; font-size:7.4pt; background:#fff;}
+  .step .n{font-weight:800; color:var(--primary); font-size:7pt;}
+  .step .h{font-weight:800; font-size:8pt; margin:1px 0;}
+  .arrow{align-self:center; color:var(--text-2); font-weight:800; font-size:10pt;}
+  .foot{margin-top:auto; border-top:1px solid var(--border); padding-top:5px; font-size:6.8pt; color:var(--text-2); line-height:1.5;}
+  .foot a{color:var(--primary); text-decoration:none;}
+  @page{size:A4; margin:0;}
+  @media print{
+    body{background:#fff;}
+    .page{margin:0; box-shadow:none; width:auto; min-height:0;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="head">
+    <div>
+      <div class="kicker">1-PAGE 기획서 · AI 기반 업무 자동화</div>
+      <h1>K-water 누수관리 AI 업무 자동화</h1>
+    </div>
+    <div class="meta">
+      기존 시스템 분석 기반 · 제안<br>
+      인턴 기획 · 2026
+    </div>
+  </div>
+
+  <div class="lead">
+    기존 시스템을 다시 만들지 않고, <b>water-NET·SWNM 데이터 위에 "요약 → 우선순위 → 보고" 레이어</b>를 얹어 담당자의 반복 행정업무를 줄인다.
+  </div>
+
+  <div>
+    <h2>1. 기존 시스템 — 핵심 발견 (공식 자료)</h2>
+    <div class="grid g3">
+      <div class="card">
+        <div class="t">SWNM <span class="pill ok">3대 초격차 기술</span></div>
+        <div class="b">8개 기술영역(관망도·DMA·누수탐사·수압관리·관망진단·실시간감시·수질·관망정비), 영역별 <b>Lv1~Lv3 성숙도 모델</b> (누수탐사 AI Lv3, 수압 실시간 능동형 감압 Lv3)</div>
+      </div>
+      <div class="card">
+        <div class="t">water-NET <span class="pill ok">운영 시스템</span></div>
+        <div class="b">종합상황판 · <b>AI 이상감지</b> · <b>관망운영일보</b>(정상·관심·주의 표시) · 온라인 관망해석 · 데이터 분석</div>
+      </div>
+      <div class="card">
+        <div class="t">실적 <span class="pill ok">공식</span></div>
+        <div class="b">국내 82개 지자체 · 누수저감 1.1억㎥/년 · 경제효과 1조 1천억원/년 · 탄소 27,531tCO₂/년 · MWC 2026 글로모 어워즈 수상</div>
+      </div>
+    </div>
+    <div class="warnbox" style="margin-top:5px">
+      ⚠️ <b>공개자료로 확인 불가</b> — ① 주암광역상수도 AI 누수 위치 탐지(지속가능경영보고서 확인 사항, 재확인 불가) ② Lv1~3의 실제 운영 사업장·실증/상용 구분 ③ AI 누수탐사 정확도·오탐률 ④ 담당자 수작업 목록. → <b>0단계 인터뷰로 확인</b>
+    </div>
+  </div>
+
+  <div>
+    <h2>2. 제안 — 기존 기능 고도화 2개 (우선순위)</h2>
+    <div class="grid g2">
+      <div class="card">
+        <div class="t">1순위 · AI 일일 물관리 브리핑 <span class="pill ok">점수 31</span></div>
+        <div class="b"><b>관망운영일보(표출) → 요약 문장 + 점검 우선순위 + 추천 조치</b>로 고도화.<br>
+        데이터: 기존 water-NET/SCADA/IoT 연계(신규 센서 없음) · 기술: 규칙 집계 + 이상감지 스코어 + 템플릿/LLM 요약 · 난이도: 중</div>
+      </div>
+      <div class="card">
+        <div class="t">2순위 · 현장 점검 결과 자동 정리·보고서 <span class="pill ok">점수 27</span></div>
+        <div class="b"><b>모바일 입력 → 자동 정리 → 보수 전후 비교 → 보고서 초안</b>.<br>
+        데이터: 점검 양식(사진·위치·메모), 점검·보수 이력, 유량·수압 · 난이도: 중</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>3. 우선순위 평가 (7개 기준, 1~5점 · 분석 점수)</h2>
+    <table>
+      <tr><th>후보</th><th>업무시간</th><th>출동감소</th><th>중복없음</th><th>구현</th><th>데이터</th><th>비용</th><th>적용</th><th>합계</th></tr>
+      <tr><td class="k">F. AI 일일 브리핑</td><td>4</td><td>3</td><td>4</td><td>5</td><td>5</td><td>5</td><td>5</td><td class="score">31</td></tr>
+      <tr><td class="k">D. 점검 결과 정리·보고서</td><td>5</td><td>2</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td class="score">27</td></tr>
+      <tr><td class="k">C. 점검 우선순위·일정</td><td>4</td><td>5</td><td>3</td><td>3</td><td>3</td><td>3</td><td>4</td><td class="score">25</td></tr>
+      <tr><td class="k">A. 누수 위험도 예측</td><td>3</td><td>5</td><td>2</td><td>3</td><td>2</td><td>2</td><td>3</td><td class="score">20</td></tr>
+      <tr><td class="k">B. 이상 원인 분석</td><td>3</td><td>3</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td class="score">19</td></tr>
+      <tr><td class="k">E. 노후관 유지보수 최적화</td><td>3</td><td>2</td><td>2</td><td>3</td><td>2</td><td>2</td><td>2</td><td class="score">16</td></tr>
+    </table>
+    <div class="b" style="margin-top:3px; font-size:7.6pt; color:#374151;">A·B·E는 기존 기능(관망 진단·자산관리·AI 이상감지)의 <b>고도화 영역</b> → 데이터 축적 후 진행. C는 F의 우선순위 추천과 연결.</div>
+  </div>
+
+  <div>
+    <h2>4. 기존 vs 신규 비교</h2>
+    <table>
+      <tr><th>업무 영역</th><th>기존 시스템 기능</th><th>자동화 수준</th><th>추가 개선 기능(제안)</th></tr>
+      <tr><td class="k">이상 탐지</td><td>water-NET AI 이상감지</td><td>자동(감지)</td><td>이상 원인 분류·조치 추천</td></tr>
+      <tr><td class="k">보고서 작성</td><td>관망운영일보(정상·관심·주의)</td><td>부분</td><td><b>AI 일일 브리핑·자동 보고서</b></td></tr>
+      <tr><td class="k">점검 결과 관리</td><td>(공개자료 확인 불가)</td><td>확인 불가</td><td><b>모바일 입력 → 자동 정리·이력 비교</b></td></tr>
+      <tr><td class="k">누수 예측·위험도</td><td>관망 진단·노후도 평가, AI 누수탐사</td><td>부분</td><td>관로별 위험도 스코어(고도화)</td></tr>
+    </table>
+  </div>
+
+  <div>
+    <h2>5. KPI — 측정 방법 (실측값 없음, 기준선 비교)</h2>
+    <div class="kpi">
+      <div><b>보고서 작성시간</b> 감소율 — 전/후 기록 비교</div>
+      <div><b>데이터 분석 소요시간</b> 감소율 — 2~4주 기준선</div>
+      <div><b>현장 점검 계획 수립시간</b> 감소율 — 동일</div>
+      <div><b>불필요 출동</b> 감소율 — 출동 대비 누수 발견</div>
+      <div><b>누수 탐지 정확도·오탐률</b> — 현장 확인 대비</div>
+      <div><b>보수 후 재발률</b> — 보수 이력 추적</div>
+    </div>
+  </div>
+
+  <div>
+    <h2>6. 로드맵</h2>
+    <div class="flow">
+      <div class="step"><div class="n">0단계 · 2주</div><div class="h">현황 확인</div>인터뷰: 적용 사업장·수작업 목록·데이터 연계</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">1단계 · 4~8주</div><div class="h">파일럿: AI 일일 브리핑</div>1개 사업장, water-NET 연계</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">2단계 · 8~12주</div><div class="h">점검 결과 자동 정리·보고서</div>모바일 입력 연계</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">3단계</div><div class="h">고도화·확산</div>위험도 예측·원인 분석·자산 최적화</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>출처</b> — K-water 3대 초격차 기술(kwater.or.kr/water/sub01/sub06/tech03Page.do) · DwaterX SWNM(wateround.kr/dwaterx/kor/contents/50) · waterAX water-NET(waterax.wateround.kr/web/subpage4.do) · K-water 지방상수도(kwater.or.kr/busi/water02/smartWater02Page.do) · K-water 연구원 논문(2024) · DACON 2024 K-water AI 경진대회 · 디지털타임스(MWC 2026). 상세 근거·전체 출처는 연구보고서 참조.
+  </div>
+
+</div>
+</body>
+</html>
