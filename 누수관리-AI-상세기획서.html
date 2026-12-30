@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-water 누수관리 AI 기반 업무 자동화 기획서</title>
+<style>
+  :root{
+    --bg:#F8FAFD;
+    --surface:#FFFFFF;
+    --border:#E5E5E5;
+    --muted:#F5F5F5;
+    --text:#0A0A0A;
+    --text-2:#737373;
+    --primary:#006DBD;
+    --primary-tint:rgba(0,109,189,0.08);
+    --pos-bg:#ECFDF5;
+    --pos-title:#004F3B;
+    --warn-bg:#FFF7E6;
+    --warn-badge:#8A5A00;
+    --neg-bg:#FEF2F2;
+    --neg:#C10007;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:#E9EEF4;
+    color:var(--text);
+    font-family:"Pretendard Variable","Pretendard","Geist Variable","Geist",
+      -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",
+      "Noto Sans KR","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  .page{
+    width:210mm; min-height:297mm; margin:14px auto; padding:14mm 15mm 12mm;
+    background:var(--surface);
+    box-shadow:0 2px 12px rgba(10,10,10,0.12);
+    font-size:9.6pt;
+  }
+  .cover{display:flex; flex-direction:column; justify-content:center; min-height:297mm; padding:20mm 18mm;}
+  .kicker{font-size:8.5pt; font-weight:800; letter-spacing:.1em; color:var(--primary);}
+  h1{font-size:26pt; line-height:1.25; margin:10px 0 14px; letter-spacing:-0.02em;}
+  h2{font-size:15pt; margin:0 0 10px; letter-spacing:-0.01em; padding-bottom:6px; border-bottom:2px solid var(--primary); display:flex; align-items:center; gap:8px;}
+  h2 .no{color:var(--primary); font-size:12pt;}
+  h3{font-size:11pt; margin:16px 0 6px; letter-spacing:-0.01em;}
+  h4{font-size:9.8pt; margin:10px 0 4px;}
+  p{margin:0 0 8px; font-size:9.4pt;}
+  .lead{font-size:11pt; color:#1f2937; line-height:1.7;}
+  .sub{color:var(--text-2); font-size:9pt;}
+  .rule{height:1px; background:var(--border); margin:14px 0;}
+  table{width:100%; border-collapse:collapse; font-size:8.5pt; margin:8px 0 12px;}
+  th,td{padding:6px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+  th{font-size:8pt; color:var(--text-2); background:#FAFBFC; font-weight:800;}
+  td.k{font-weight:800; white-space:nowrap;}
+  .card{border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fff; margin:6px 0;}
+  .card .t{font-weight:800; font-size:9.4pt; margin-bottom:3px;}
+  .card .b{font-size:8.8pt; color:#374151; line-height:1.55;}
+  .grid{display:grid; gap:8px;}
+  .g2{grid-template-columns:1fr 1fr;}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .callout{background:var(--primary-tint); border-left:3px solid var(--primary); border-radius:6px; padding:9px 12px; font-size:9.2pt; margin:8px 0;}
+  .callout.warn{background:var(--warn-bg); border-left-color:var(--warn-badge);}
+  .callout.neg{background:var(--neg-bg); border-left-color:var(--neg);}
+  .pill{display:inline-block; font-size:7.5pt; font-weight:800; padding:1px 7px; border-radius:999px; background:var(--muted); color:var(--text-2);}
+  .pill.ok{background:var(--pos-bg); color:var(--pos-title);}
+  .pill.warn{background:var(--warn-bg); color:var(--warn-badge);}
+  .pill.no{background:var(--neg-bg); color:var(--neg);}
+  .tag{font-size:7.5pt; color:var(--text-2); font-weight:700;}
+  ol,ul{margin:0 0 8px; padding-left:18px; font-size:9.2pt;}
+  li{margin-bottom:4px;}
+  .flow{display:flex; gap:6px; flex-wrap:wrap; align-items:stretch; margin:8px 0 12px;}
+  .step{flex:1 1 120px; border:1px solid var(--border); border-radius:8px; padding:8px 9px; background:#fff; min-width:120px;}
+  .step .n{font-size:7.5pt; font-weight:800; color:var(--primary);}
+  .step .h{font-weight:800; font-size:9pt; margin:2px 0;}
+  .step .d{font-size:8pt; color:#4b5563; line-height:1.5;}
+  .arrow{align-self:center; color:var(--text-2); font-weight:800; font-size:12pt;}
+  .toc li{margin-bottom:5px;}
+  .toc .n{display:inline-block; width:26px; color:var(--primary); font-weight:800;}
+  .footer{font-size:7.5pt; color:var(--text-2); margin-top:12px; padding-top:6px; border-top:1px solid var(--border);}
+  .kv{display:grid; grid-template-columns:88px 1fr; gap:3px 10px; font-size:9pt; margin:4px 0 10px;}
+  .kv dt{font-weight:800; color:var(--text-2); font-size:8.5pt;}
+  .kv dd{margin:0;}
+  .pagebreak{page-break-before:always;}
+  @page{size:A4; margin:0;}
+  @media print{
+    body{background:#fff;}
+    .page{margin:0; box-shadow:none; width:auto; min-height:0;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== 표지 ===================== -->
+<div class="page cover">
+  <div class="kicker">K-water 업무 자동화 기획서 · 제안</div>
+  <h1>K-water 누수관리<br>AI 기반 업무 자동화 기획서</h1>
+  <p class="lead">
+    기존 SWNM·water-NET을 다시 개발하지 않고,<br>
+    기존 데이터 위에 "요약 → 우선순위 → 보고" 레이어를 얹어<br>
+    담당자의 반복 행정업무를 줄이는 방안
+  </p>
+  <div class="rule"></div>
+  <div class="kv" style="max-width:340px">
+    <dt>작성</dt><dd>인턴 기획안</dd>
+    <dt>제출일</dt><dd>2026-12-30</dd>
+    <dt>문서 버전</dt><dd>v1.0 (초안)</dd>
+    <dt>근거 수준</dt><dd>공식 자료 + 분석·추정 구분 표기</dd>
+  </div>
+  <p class="sub" style="margin-top:30px">
+    ※ 본 기획서의 모든 수치는 공개 자료 기준이며, 내부 실측값이 아닙니다.<br>
+    [공식] K-water·정부 공식 자료 / [보도] 언론 / [연구] 논문·연구 소개 / [기존조사] 재확인 필요 / [추정] 본 문서의 분석·제안
+  </p>
+</div>
+
+<!-- ===================== 목차 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">目</span> 목차</h2>
+  <ol class="toc" style="list-style:none; padding-left:0; font-size:10pt;">
+    <li><span class="n">1</span> 추진 배경 및 문제 상황</li>
+    <li><span class="n">2</span> 기존 시스템 분석</li>
+    <li><span class="n">3</span> 누수 관리 업무 프로세스 분석</li>
+    <li><span class="n">4</span> 기존 시스템과의 차이 — 중복 최소화 원칙</li>
+    <li><span class="n">5</span> 개선 방안 (발전 방향)</li>
+    <li><span class="n">6</span> 추천 시스템 상세 설계</li>
+    <li><span class="n">7</span> 도입 효과 및 KPI</li>
+    <li><span class="n">8</span> 구축 로드맵 및 일정</li>
+    <li><span class="n">9</span> 리스크 및 대응</li>
+    <li><span class="n">10</span> 요청 사항 (승인·협조)</li>
+    <li><span class="n">부록</span> 출처 및 근거 표기</li>
+  </ol>
+
+  <h3>핵심 요약 (Executive Summary)</h3>
+  <div class="callout">
+    <b>K-water는 이미 SWNM·water-NET·AI 정수장 등 상당한 수준의 스마트 물관리 시스템을 보유하고 있다.</b>
+    따라서 새 시스템을 만드는 것이 아니라, <b>기존 데이터를 활용해 "요약·우선순위·보고" 업무 흐름을 자동화</b>하는 것이 가장 효과적이다.
+  </div>
+  <div class="grid g3">
+    <div class="card"><div class="t">① 1순위</div><div class="b"><b>AI 일일 물관리 브리핑</b> — 기존 관망운영일보를 요약·우선순위·추천 조치로 고도화</div></div>
+    <div class="card"><div class="t">② 2순위</div><div class="b"><b>현장 점검 결과 자동 정리·보고서</b> — 모바일 입력 → 자동 정리 → 보고서 초안</div></div>
+    <div class="card"><div class="t">③ 검증 먼저</div><div class="b"><b>0단계(2주) 인터뷰</b> — 공개자료로 확인 불가한 실제 운영 수준·수작업 목록 확인</div></div>
+  </div>
+</div>
+
+<!-- ===================== 1. 추진 배경 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">1</span> 추진 배경 및 문제 상황</h2>
+
+  <h3>1-1. 배경</h3>
+  <ul>
+    <li>K-water는 디지털 물관리 플랫폼 <b>DwaterX</b> 아래 <b>3대 초격차 기술</b>(디지털 트윈 물관리 플랫폼, AI 정수장, SWNM)을 추진 중이다. <span class="tag">[공식]</span></li>
+    <li><b>SWNM</b>은 수돗물 공급 전 과정에 IoT·AI를 결합해 누수저감과 사고 대응을 지원하는 관망관리 기술이며, <b>water-NET</b>은 AI 이상감지·관망운영일보·온라인 관망해석 등 실시간 관망 운영관리 시스템이다. <span class="tag">[공식]</span></li>
+    <li>즉, <b>데이터 수집·감지·표출 수준의 시스템은 이미 존재</b>한다.</li>
+  </ul>
+
+  <h3>1-2. 문제 상황</h3>
+  <ul>
+    <li>상수도 누수율은 2024년 <b>10.1%</b>로 개선이 정체되어 있고, 지역 격차가 크다 — 제주 40.6%, 강원 23.1%, 전남 22.4%, 전북 20.8%, 경북 20.3%, 경남 17.9%. <span class="tag">[공식]</span> <span class="sub">(국가지표체계)</span></li>
+    <li>정부는 2016년부터 노후 지방상수도 개량 사업을 추진 중이며, 2015년 가뭄 제한급수 지역의 평균 누수율은 25% 이상이었다. <span class="tag">[공식]</span></li>
+    <li>K-water는 82개 지자체 지방상수도 현대화사업, 노후상수도 정비사업 140개(총사업비 4.5조) 등 대규모 사업을 수행 중이다. <span class="tag">[공식]</span></li>
+    <li>그러나 <b>"감지된 이상 → 점검 우선순위 → 담당자 배정 → 점검 결과 정리 → 보고서"</b>로 이어지는 <b>업무 흐름의 자동화</b>는 공개자료에서 확인되지 않는다. <span class="tag">[추정]</span></li>
+  </ul>
+
+  <h3>1-3. 문제 정의 (한 문장)</h3>
+  <div class="callout">
+    <b>누수 관리 업무에서 데이터는 이미 수집·감지되고 있지만, 그 결과를 담당자가 매일 확인·정리하고 점검 우선순위를 정하고 보고서를 작성하는 반복 행정업무는 사람이 수행하고 있어 업무 시간이 소모된다.</b>
+  </div>
+
+  <h3>1-4. 확인된 사실 vs 가설</h3>
+  <table>
+    <tr><th>구분</th><th>내용</th><th>근거</th></tr>
+    <tr><td class="k">확인된 사실</td><td>SWNM·water-NET 기능 존재, AI 이상감지·관망운영일보·AI 누수탐사(Lv3) 제시, 82개 지자체 실적</td><td>공식 자료</td></tr>
+    <tr><td class="k">가설</td><td>담당자가 매일 데이터 확인·우선순위 결정·보고서 작성에 시간을 쓴다</td><td>인터뷰 필요</td></tr>
+    <tr><td class="k">확인 불가</td><td>적용 사업장, 실증/상용 구분, 정확도·오탐률, 수작업 목록, 시스템 간 데이터 연계</td><td>0단계에서 확인</td></tr>
+  </table>
+</div>
+
+<!-- ===================== 2. 기존 시스템 분석 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">2</span> 기존 시스템 분석</h2>
+
+  <h3>2-1. K-water 물관리 시스템 개요</h3>
+  <table>
+    <tr><th>시스템</th><th>성격</th><th>주요 기능</th></tr>
+    <tr><td class="k">SWNM</td><td>관망관리 기술</td><td>기초자료 수집·분석, 현장조사, 관망도 전산화, 누수탐사, 수질관리 고도화, 관망정비, 관망시스템 구축, DMA·PMA</td></tr>
+    <tr><td class="k">water-NET</td><td>실시간 관망 운영관리 시스템</td><td>종합상황판, AI 이상감지, 관망운영일보, 온라인 관망해석, 데이터 분석</td></tr>
+    <tr><td class="k">AI 정수장</td><td>정수처리 자율운전</td><td>8개 공정 자율운전, 스마트 EMS, 스마트 PMS, 지능형 영상안전</td></tr>
+    <tr><td class="k">관로 DT</td><td>디지털 트윈</td><td>GIS 기반 관로 정보, AR, 사진측량</td></tr>
+    <tr><td class="k">자산관리</td><td>자산 상태평가</td><td>자산대장, 상태평가·잔존수명 예측, 최적 투자계획</td></tr>
+    <tr><td class="k">K-SWNM</td><td>SaaS</td><td>SWNM 클라우드 네이티브 서비스</td></tr>
+  </table>
+
+  <h3>2-2. SWNM 8개 기술영역과 성숙도(Lv1~Lv3)</h3>
+  <table>
+    <tr><th>영역</th><th>Lv1</th><th>Lv2</th><th>Lv3</th></tr>
+    <tr><td class="k">관망도</td><td>CAD</td><td>시스템</td><td>3D</td></tr>
+    <tr><td class="k">DMA·블록</td><td>소블록</td><td>관리블록</td><td>사고대응 고도화</td></tr>
+    <tr><td class="k">누수탐사</td><td>인력청음</td><td>IoT 활용</td><td><b>AI 기반 누수탐사</b></td></tr>
+    <tr><td class="k">수압관리</td><td>단순감압</td><td>다단감압</td><td><b>실시간 능동형 감압</b></td></tr>
+    <tr><td class="k">관망진단</td><td>관 시편채취</td><td>부단수 관내시</td><td>자산관리시스템 기반</td></tr>
+    <tr><td class="k">실시간 감시</td><td>TM/TC</td><td>실시간 수도정보</td><td>상황실(관제센터)</td></tr>
+    <tr><td class="k">수질 모니터링</td><td>수질자동측정·재염소</td><td>자동드레인·관세척</td><td>정밀여과장치·관세척 고도화</td></tr>
+    <tr><td class="k">관망 정비</td><td>개착공법</td><td>비굴착 공법</td><td>—</td></tr>
+  </table>
+  <div class="callout warn">Lv1~3은 <b>기술 영역별 성숙도 모델</b>이며, "전국 현장에서 Lv3가 운영 중"이라는 의미가 아니다. <b>어느 사업장에 어느 레벨이 적용 중인지는 공개자료로 확인 불가.</b></div>
+
+  <h3>2-3. water-NET 5개 핵심 기능</h3>
+  <table>
+    <tr><th>기능</th><th>내용</th></tr>
+    <tr><td class="k">종합상황판</td><td>사업장·수종별 생산량·공급량·이용률·가동률 등 통합 현황</td></tr>
+    <tr><td class="k">AI 이상감지</td><td>펌프·압력계·수위계 등 상태 데이터 기반 AI 사고감지 모형으로 실시간 감지</td></tr>
+    <tr><td class="k">관망운영일보</td><td>공급량·수질·전력원단위·유량·수압 등 일일 모니터링 결과를 보고서로 표출, <b>정상·관심·주의</b> 구분</td></tr>
+    <tr><td class="k">온라인 관망해석</td><td>유량·압력 실시간 확인, 사고 시 위기 모의(차단밸브·단수 범위)</td></tr>
+    <tr><td class="k">데이터 분석</td><td>수량·수질·수압 등 데이터·트렌드 시각화</td></tr>
+  </table>
+</div>
+
+<!-- ===================== 2-4 ~ 3 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">2</span> 기존 시스템 분석 (계속)</h2>
+
+  <h3>2-4. AI 기술 적용 현황</h3>
+  <table>
+    <tr><th>AI 기능</th><th>상태</th><th>근거</th></tr>
+    <tr><td class="k">AI 기반 누수탐사</td><td>SWNM Lv3로 제시</td><td>[공식] DwaterX</td></tr>
+    <tr><td class="k">AI 이상감지</td><td>water-NET 핵심기능</td><td>[공식] waterAX</td></tr>
+    <tr><td class="k">AI 자율 가압 / 실시간 능동형 감압</td><td>Lv3 제시, '25년부터 자율능동제어 추진</td><td>[공식]/[연구]</td></tr>
+    <tr><td class="k">AI 잔존수명 예측</td><td>연구 단계</td><td>[연구]</td></tr>
+    <tr><td class="k">AI 정수장</td><td>화성정수장 시범(2021~2022), WEF 글로벌 등대 등재</td><td>[공식]</td></tr>
+    <tr><td class="k">주암광역상수도 AI 누수 위치 탐지</td><td><b>공개 웹에서 재확인 불가</b> (기존 조사: 지속가능경영보고서)</td><td>[기존조사]</td></tr>
+  </table>
+
+  <h3>2-5. 실제 운영·사업 실적</h3>
+  <ul>
+    <li>국내 <b>82개 지자체</b> 지방상수도 현대화사업 — 누수저감 <b>1.1억㎥/년</b>, 경제효과 <b>1조 1천억원/년</b>, 탄소저감 27,531tCO₂/년 <span class="tag">[공식]</span></li>
+    <li>해외: 인도네시아(스마랑시·덴파사르), 필리핀(아파라시) SWNM 사업 추진 중 <span class="tag">[공식]</span></li>
+    <li>MWC 2026 글로모 어워즈(GLOMO Awards) '테크포굿' 부문 수상 — 공공부문 기관 단독 수상 <span class="tag">[공식]</span>/<span class="tag">[보도]</span></li>
+    <li>노후상수도 정비사업: 2026년까지 331개 중 140개 참여(총사업비 4.5조). 2017~2020년 착수 57개소 성과판정 100% 합격(누수저감 9,790만㎥/년, 경영개선 2,060억원/년) <span class="tag">[공식]</span></li>
+    <li>23개 지방상수도 운영관리 수탁사업, 116개 노후 상수관망 정비 수탁사업 수행 <span class="tag">[보도]</span></li>
+  </ul>
+  <div class="callout warn">위 성과는 <b>사업 패키지(블록 구축·노후관 교체·수압관리 등) 전체의 성과</b>이며 AI 단독 효과가 아니다.</div>
+
+  <h3>2-6. 공개자료로 확인 불가한 사항</h3>
+  <ol>
+    <li>기능별 실증 단계/상용 운영 단계 구분, 적용 사업장·시설</li>
+    <li>AI 누수탐사 정확도·오탐률·출동 감소 효과</li>
+    <li>담당자 1인의 실제 수작업 목록과 소요 시간</li>
+    <li>시스템 간 데이터 연계 여부(water-NET ↔ SWNM ↔ 자산관리 ↔ 모바일)</li>
+    <li>현장 점검 결과 입력·관리 방식</li>
+  </ol>
+</div>
+
+<!-- ===================== 3. 업무 프로세스 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">3</span> 누수 관리 업무 프로세스 분석</h2>
+
+  <h3>3-1. 12단계 프로세스 (공개자료 기준 + 추정)</h3>
+  <table>
+    <tr><th>#</th><th>단계</th><th>현재 방식</th><th>기존 자동화</th><th>담당자 수작업 [추정]</th><th>AI 활용 가능</th></tr>
+    <tr><td>1</td><td class="k">데이터 수집</td><td>IoT 유량·수압·수질 계측, TM/TC</td><td>자동</td><td>센서 이상 확인·누락 보정</td><td>데이터 품질 자동 점검</td></tr>
+    <tr><td>2</td><td class="k">데이터 취합·정리</td><td>water-NET·관망운영일보 집계</td><td>일부 자동</td><td>사업장별 취합·엑셀 정리</td><td>자동 전처리</td></tr>
+    <tr><td>3</td><td class="k">이상 징후 확인</td><td>AI 이상감지, 관망운영일보 정상·관심·주의</td><td>감지 자동</td><td>오탐 확인·원인 판단</td><td>원인 분류·조치 추천</td></tr>
+    <tr><td>4</td><td class="k">누수 위험도 분석</td><td>관망 진단·노후도 평가</td><td>부분</td><td>이력 취합·비교</td><td>관로별 위험도 스코어</td></tr>
+    <tr><td>5</td><td class="k">의심 구간 선정</td><td>관망 진단·MNF·유수율 분석</td><td>부분</td><td>후보 선정·검토</td><td>자동 후보 선정</td></tr>
+    <tr><td>6</td><td class="k">점검 대상 선정</td><td>확인 불가</td><td>확인 불가</td><td>대상·우선순위 결정</td><td>우선순위 자동 추천</td></tr>
+    <tr><td>7</td><td class="k">담당자 배정</td><td>확인 불가</td><td>확인 불가</td><td>일정·담당 배정</td><td>업무량 기반 배정</td></tr>
+    <tr><td>8</td><td class="k">현장 탐사·위치 확인</td><td>청음봉·전자식·상관식, IoT, AI 누수탐사</td><td>부분</td><td>탐사 수행·위치 확정</td><td>탐사 결과 자동 기록</td></tr>
+    <tr><td>9</td><td class="k">굴착·보수</td><td>개착·비굴착</td><td>—</td><td>시공·감독</td><td>—</td></tr>
+    <tr><td>10</td><td class="k">점검 결과 입력</td><td>확인 불가</td><td>확인 불가</td><td>결과 입력·정리</td><td>모바일 입력 자동 정리</td></tr>
+    <tr><td>11</td><td class="k">결과 보고서 작성</td><td>관망운영일보</td><td>부분</td><td>요약·문장 작성</td><td>자동 보고서·브리핑</td></tr>
+    <tr><td>12</td><td class="k">보수 후 효과 분석</td><td>유수율·MNF 분석</td><td>부분</td><td>전후 비교·정리</td><td>전후 저감 효과 자동 측정</td></tr>
+  </table>
+
+  <h3>3-2. 과제 1의 7개 질문에 대한 답</h3>
+  <table>
+    <tr><th>질문</th><th>답</th></tr>
+    <tr><td>AI 누수 위험도를 관로별로 매일 자동 산출하는가?</td><td><span class="pill no">확인 불가</span></td></tr>
+    <tr><td>누수 가능성이 높은 구간을 자동 선정하는가?</td><td><span class="pill no">확인 불가</span> (관망 진단·노후도 평가의 우선순위 선정 기능은 공개)</td></tr>
+    <tr><td>담당자에게 점검 우선순위를 자동 추천하는가?</td><td><span class="pill no">확인 불가</span></td></tr>
+    <tr><td>현장 점검 일정을 자동 배정하는가?</td><td><span class="pill no">확인 불가</span></td></tr>
+    <tr><td>현장 점검 결과를 자동 수집·분석하는가?</td><td><span class="pill no">확인 불가</span></td></tr>
+    <tr><td>보수 이후 누수 저감 효과를 자동 측정하는가?</td><td><span class="pill no">확인 불가</span> (유수율·MNF 분석 기능은 공개)</td></tr>
+    <tr><td>AI 분석 결과를 일일 업무 보고서로 자동 생성하는가?</td><td><span class="pill warn">부분</span> 관망운영일보(정상·관심·주의)는 공개, AI 결과 문장화 여부는 확인 불가</td></tr>
+  </table>
+</div>
+
+<!-- ===================== 4. 차이 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">4</span> 기존 시스템과의 차이 — 중복 최소화 원칙</h2>
+
+  <h3>4-1. 기본 원칙</h3>
+  <div class="callout">
+    <b>"새 시스템을 만들지 않는다."</b> 기존 SWNM·water-NET의 <b>감지·표출·해석</b> 기능은 그대로 두고,
+    그 결과를 이어받아 <b>요약 → 우선순위 → 담당자 배정 → 결과 정리 → 보고서</b>로 연결하는 <b>업무 흐름 레이어</b>만 추가한다.
+  </div>
+
+  <h3>4-2. 기능 레이어 구분 (중복 여부 판단)</h3>
+  <table>
+    <tr><th>레이어</th><th>기존 시스템</th><th>신규 제안</th><th>중복 여부</th></tr>
+    <tr><td class="k">수집</td><td>IoT 계측, TM/TC</td><td>—</td><td>중복 없음(재사용)</td></tr>
+    <tr><td class="k">감지</td><td>AI 이상감지, AI 누수탐사</td><td>—</td><td>중복 없음(재사용)</td></tr>
+    <tr><td class="k">표출</td><td>종합상황판, 관망운영일보</td><td>—</td><td>중복 없음(재사용)</td></tr>
+    <tr><td class="k">해석</td><td>온라인 관망해석, 데이터 분석</td><td>—</td><td>중복 없음(재사용)</td></tr>
+    <tr><td class="k"><b>요약·우선순위·보고</b></td><td>관망운영일보(정상·관심·주의 표시)</td><td><b>AI 일일 브리핑</b></td><td>기존 기능 <b>고도화</b></td></tr>
+    <tr><td class="k"><b>점검 결과 정리</b></td><td>확인 불가</td><td><b>자동 정리·보고서</b></td><td>신규 영역</td></tr>
+  </table>
+
+  <h3>4-3. 기존 시스템 vs 신규 기능 비교표</h3>
+  <table>
+    <tr><th>업무 영역</th><th>기존 시스템 기능</th><th>기존 자동화 수준</th><th>담당자 수작업 [추정]</th><th>추가 개선 기능(제안)</th></tr>
+    <tr><td class="k">데이터 수집</td><td>IoT 계측, TM/TC, 종합상황판</td><td>자동</td><td>센서 이상 확인·누락 보정</td><td>데이터 품질 자동 점검</td></tr>
+    <tr><td class="k">이상 탐지</td><td>water-NET AI 이상감지</td><td>자동(감지)</td><td>오탐 확인·원인 판단</td><td>이상 원인 분류·조치 추천</td></tr>
+    <tr><td class="k">누수 예측</td><td>관망 진단·노후도 평가, AI 누수탐사</td><td>부분</td><td>이력 취합·비교</td><td>관로별 위험도 스코어</td></tr>
+    <tr><td class="k">위험도 분석</td><td>관망 진단·노후도 평가</td><td>부분</td><td>후보 검토</td><td>점검 우선순위 추천</td></tr>
+    <tr><td class="k">현장 점검</td><td>모바일 관망관리(해외 기능), 관로 DT/AR</td><td>부분/확인 불가</td><td>대상·일정·담당 배정</td><td>자동 선정·일정·경로 추천</td></tr>
+    <tr><td class="k">점검 결과 관리</td><td>확인 불가</td><td>확인 불가</td><td>결과 입력·정리</td><td>모바일 입력 → 자동 정리</td></tr>
+    <tr><td class="k">보고서 작성</td><td>관망운영일보</td><td>부분</td><td>요약·문장 작성</td><td><b>AI 일일 브리핑·자동 보고서</b></td></tr>
+    <tr><td class="k">사후 성과 분석</td><td>유수율·MNF 분석</td><td>부분</td><td>전후 비교</td><td>보수 전후 저감 효과 자동 측정</td></tr>
+  </table>
+</div>
+
+<!-- ===================== 5. 개선 방안 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">5</span> 개선 방안 (발전 방향)</h2>
+
+  <h3>5-1. 개선 과제 후보</h3>
+  <table>
+    <tr><th>구분</th><th>아이디어</th><th>기존 기능과의 관계</th></tr>
+    <tr><td class="k">A</td><td>AI 기반 누수 위험도 예측 (관로별 스코어)</td><td>관망 진단·노후도 평가 <b>고도화</b></td></tr>
+    <tr><td class="k">B</td><td>AI 기반 이상 원인 분석 (수압 저하·유량 증가 원인, 계측기 오류 구분)</td><td>AI 이상감지 <b>고도화</b></td></tr>
+    <tr><td class="k">C</td><td>현장 점검 업무 자동화 (대상 선정·우선순위·일정·경로)</td><td><b>미확인 영역</b> — 기존에 없으면 신규</td></tr>
+    <tr><td class="k">D</td><td>현장 점검 결과 자동 분석·보고서 생성</td><td>관망운영일보 <b>연계·고도화</b></td></tr>
+    <tr><td class="k">E</td><td>AI 기반 노후관 유지보수 최적화</td><td>자산관리 <b>고도화</b></td></tr>
+    <tr><td class="k">F</td><td>AI 기반 일일 물관리 브리핑</td><td>관망운영일보 <b>고도화</b></td></tr>
+  </table>
+
+  <h3>5-2. 우선순위 평가 (7개 기준, 1~5점)</h3>
+  <table>
+    <tr><th>후보</th><th>업무시간 절감</th><th>현장 출동 감소</th><th>기존 중복 없음</th><th>기술 구현</th><th>데이터 확보</th><th>비용·난이도</th><th>현업 적용</th><th>합계</th></tr>
+    <tr><td class="k">F. AI 일일 브리핑</td><td>4</td><td>3</td><td>4</td><td>5</td><td>5</td><td>5</td><td>5</td><td><b>31</b></td></tr>
+    <tr><td class="k">D. 점검 결과 정리·보고서</td><td>5</td><td>2</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td><b>27</b></td></tr>
+    <tr><td class="k">C. 점검 우선순위·일정</td><td>4</td><td>5</td><td>3</td><td>3</td><td>3</td><td>3</td><td>4</td><td><b>25</b></td></tr>
+    <tr><td class="k">A. 누수 위험도 예측</td><td>3</td><td>5</td><td>2</td><td>3</td><td>2</td><td>2</td><td>3</td><td><b>20</b></td></tr>
+    <tr><td class="k">B. 이상 원인 분석</td><td>3</td><td>3</td><td>2</td><td>2</td><td>3</td><td>3</td><td>3</td><td><b>19</b></td></tr>
+    <tr><td class="k">E. 노후관 유지보수 최적화</td><td>3</td><td>2</td><td>2</td><td>3</td><td>2</td><td>2</td><td>2</td><td><b>16</b></td></tr>
+  </table>
+  <div class="callout">점수는 본 문서의 <b>분석·제안</b>이며 실측값이 아니다. <b>1순위 F → 2순위 D → 3순위 C</b>로 선정. A·B·E는 기존 기능 고도화 영역이므로 데이터 축적 후 진행한다.</div>
+
+  <h3>5-3. 선정 이유</h3>
+  <ul>
+    <li><b>F</b>: 기존 데이터(water-NET·관망운영일보·AI 이상감지)를 그대로 쓰므로 데이터 확보·비용 부담이 가장 낮고, 반복 행정업무를 직접 줄인다.</li>
+    <li><b>D</b>: 현장 작업 자체는 줄이지 못하지만 <b>기록·보고 행정업무</b>를 줄인다.</li>
+    <li><b>C</b>: 현장 출동 감소 효과는 가장 크지만, 점검 데이터·일정 연계 등 선행 확인이 필요해 후순위.</li>
+  </ul>
+</div>
+
+<!-- ===================== 6. 상세 설계 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">6</span> 추천 시스템 상세 설계</h2>
+
+  <h3>6-1. 1순위 — AI 일일 물관리 브리핑 (F)</h3>
+  <table>
+    <tr><th>항목</th><th>내용</th></tr>
+    <tr><td class="k">도입 목적</td><td>담당자가 매일 아침 데이터를 훑고 보고서를 쓰는 시간을 줄이고, 점검 우선순위를 자동 제시</td></tr>
+    <tr><td class="k">기존과의 차별성</td><td>관망운영일보는 <b>표출</b> 중심(정상·관심·주의). AI 브리핑은 <b>요약 문장 + 우선순위 + 추천 조치</b> 생성 — 새 시스템이 아니라 기존 일보의 <b>탭 추가(고도화)</b></td></tr>
+    <tr><td class="k">필요 데이터</td><td>유량·수압·수질 시계열, AI 이상감지 결과, 관망도/GIS, 누수 이력, 점검·보수 이력, (선택) 기상</td></tr>
+    <tr><td class="k">데이터 수집 방식</td><td>기존 water-NET/SCADA/IoT DB 연계 — <b>신규 센서 없음</b></td></tr>
+    <tr><td class="k">AI 모델·기술</td><td>규칙 기반 집계 + 이상감지 결과 우선순위 스코어링 + 템플릿/LLM 요약(숫자는 규칙, 문장은 템플릿 또는 로컬 LLM)</td></tr>
+    <tr><td class="k">화면 구성</td><td>일일 브리핑 카드 — ① 신규 이상 ② 누수 위험 구간 Top N ③ 수압·유량 이상 ④ 미조치 점검 ⑤ 오늘의 점검 우선순위 ⑥ 추천 조치 ⑦ 전일 대비 변화</td></tr>
+    <tr><td class="k">제공 정보</td><td>위 7개 항목 + 보고서 출력 버튼</td></tr>
+    <tr><td class="k">업무 프로세스</td><td>매일 06시 자동 생성 → 담당자 확인·수정 → 승인 → 보고서 출력</td></tr>
+    <tr><td class="k">기존 연동</td><td>water-NET 읽기 전용 연계, 관망운영일보 메뉴에 탭 추가</td></tr>
+    <tr><td class="k">도입 단계·난이도</td><td>1단계 파일럿(1개 사업장, 4~8주) → 2단계 확산. 난이도 <b>중</b> (관건은 데이터 연계)</td></tr>
+  </table>
+</div>
+
+<div class="page pagebreak">
+  <h2><span class="no">6</span> 추천 시스템 상세 설계 (계속)</h2>
+
+  <h3>6-2. 2순위 — 현장 점검 결과 자동 정리·보고서 (D)</h3>
+  <table>
+    <tr><th>항목</th><th>내용</th></tr>
+    <tr><td class="k">도입 목적</td><td>점검 결과 입력·정리·보고서 작성 시간 절감, 보수 전후 비교 자동화</td></tr>
+    <tr><td class="k">차별성</td><td>현장 탐사·기록 업무는 유지하고 <b>기록 이후 행정업무</b>를 자동화</td></tr>
+    <tr><td class="k">필요 데이터</td><td>모바일 점검 양식(사진·위치·메모), 점검·보수 이력, 유량·수압 데이터</td></tr>
+    <tr><td class="k">수집 방식</td><td>모바일 입력(기존 모바일 관망관리 기능 연계), 사진·위치 자동 첨부</td></tr>
+    <tr><td class="k">AI 기술</td><td>사진 분류(선택), 텍스트 요약, 전후 비교 통계</td></tr>
+    <tr><td class="k">화면</td><td>모바일 입력 → 자동 정리 → 보고서 초안(표·요약 문장)</td></tr>
+    <tr><td class="k">업무 프로세스</td><td>현장 입력 → 자동 정리·이력 비교 → 담당자 확인 → 보고서 확정</td></tr>
+    <tr><td class="k">연동</td><td>기존 관망관리/자산관리 이력과 연계</td></tr>
+    <tr><td class="k">난이도</td><td><b>중</b></td></tr>
+  </table>
+
+  <h3>6-3. 통합 구조 (제안)</h3>
+  <div class="flow">
+    <div class="step"><div class="n">01</div><div class="h">기존 데이터</div><div class="d">SWNM·water-NET 수집 데이터</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">02</div><div class="h">AI 분석</div><div class="d">이상감지 결과 집계 + 위험도 스코어</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">03</div><div class="h">우선순위</div><div class="d">점검 대상·우선순위 자동 선정</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">04</div><div class="h">배정·점검</div><div class="d">담당자 배정 → 현장 점검 → 모바일 입력</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">05</div><div class="h">효과·보고</div><div class="d">보수 전후 비교 → 자동 보고서</div></div>
+  </div>
+
+  <h3>6-4. 설계 원칙</h3>
+  <ul>
+    <li>AI는 사람의 최종 판단과 현장 작업을 <b>대체하지 않는다</b>.</li>
+    <li>숫자·판정은 규칙(코드)으로, 문장은 템플릿/LLM으로 — <b>재현 가능하고 검증 가능하게</b>.</li>
+    <li>기존 시스템은 <b>읽기 전용 연계</b>부터 시작해 리스크를 최소화한다.</li>
+    <li>기준값·임계치는 <b>설정 파일</b>로 분리해 유지보수한다.</li>
+  </ul>
+</div>
+
+<!-- ===================== 7. KPI ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">7</span> 도입 효과 및 KPI</h2>
+
+  <h3>7-1. KPI 및 측정 방법</h3>
+  <table>
+    <tr><th>KPI</th><th>측정 방법</th><th>목표 설정 방식</th></tr>
+    <tr><td class="k">데이터 분석 소요시간 감소율</td><td>파일럿 전 2~4주 기준선(baseline) 기록 → 파일럿 후 비교</td><td>기준선 대비 % (현업 협의)</td></tr>
+    <tr><td class="k">현장 점검 계획 수립시간 감소율</td><td>동일</td><td>동일</td></tr>
+    <tr><td class="k">불필요한 현장 출동 감소율</td><td>출동 건수 대비 누수 발견 건수</td><td>동일</td></tr>
+    <tr><td class="k">누수 탐지 정확도 / 오탐률</td><td>현장 확인 결과 대비</td><td>동일</td></tr>
+    <tr><td class="k">누수 발견 소요시간</td><td>이상 감지 → 현장 확인까지 시간</td><td>동일</td></tr>
+    <tr><td class="k">보고서 작성시간 감소율</td><td>작성 시간 기록</td><td>동일</td></tr>
+    <tr><td class="k">누수 저감량</td><td>유수율·MNF 변화</td><td>사업장 단위</td></tr>
+    <tr><td class="k">담당자 1인당 처리 업무량</td><td>처리 건수/인</td><td>동일</td></tr>
+    <tr><td class="k">보수 이후 재발률</td><td>보수 이력 추적</td><td>동일</td></tr>
+  </table>
+  <div class="callout">실측값이 없으므로 <b>임의의 성과 수치를 제시하지 않는다.</b> 기준선 측정 → 파일럿 → 전후 비교 순서로 검증한다.</div>
+
+  <h3>7-2. 측정 설계</h3>
+  <ol>
+    <li><b>기준선</b>: 파일럿 전 2~4주 동안 현재 소요 시간·출동 건수·보고서 작성 시간을 기록</li>
+    <li><b>파일럿</b>: 1개 사업장에서 4~8주 운영</li>
+    <li><b>비교</b>: 전후 비교(가능하면 유사 사업장 대조군)</li>
+    <li><b>목표</b>: 기준선 대비 감소율을 현업과 합의해 설정</li>
+  </ol>
+</div>
+
+<!-- ===================== 8~10 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">8</span> 구축 로드맵 및 일정</h2>
+  <table>
+    <tr><th>단계</th><th>기간(제안)</th><th>내용</th><th>산출물</th></tr>
+    <tr><td class="k">0단계</td><td>2주</td><td>현황 확인·인터뷰 — 적용 사업장, 수작업 목록, 데이터 연계 확인</td><td>요구사항 정의서</td></tr>
+    <tr><td class="k">1단계</td><td>4~8주</td><td><b>파일럿: AI 일일 브리핑</b> (1개 사업장, water-NET 연계)</td><td>브리핑 화면·보고서 초안</td></tr>
+    <tr><td class="k">2단계</td><td>8~12주</td><td><b>점검 결과 자동 정리·보고서</b> (모바일 입력 연계)</td><td>자동 정리·보고서 초안</td></tr>
+    <tr><td class="k">3단계</td><td>데이터 축적 후</td><td>위험도 예측(A)·원인 분석(B)·노후관 최적화(E) 고도화</td><td>고도화 모델</td></tr>
+    <tr><td class="k">4단계</td><td>—</td><td>우수 사업장 확산, K-SWNM SaaS 연계 검토</td><td>확산 계획</td></tr>
+  </table>
+
+  <h2 style="margin-top:22px"><span class="no">9</span> 리스크 및 대응</h2>
+  <table>
+    <tr><th>리스크</th><th>대응</th></tr>
+    <tr><td class="k">가설이 틀릴 수 있음</td><td>0단계 인터뷰에서 피벗 기준 적용</td></tr>
+    <tr><td class="k">기존 시스템과 중복</td><td>기능 레이어 구분(수집·감지·표출·해석은 재사용), 요약·보고 레이어만 추가</td></tr>
+    <tr><td class="k">데이터 연계 불가</td><td>읽기 전용 연계부터 시작, 파일 연계 대안</td></tr>
+    <tr><td class="k">현업 신뢰 부족</td><td>파일럿 1개 사업장에서 기준선·전후 비교로 효과 검증</td></tr>
+    <tr><td class="k">기준·임계치 변경</td><td>설정 파일로 분리</td></tr>
+    <tr><td class="k">보안</td><td>로컬/사내 환경 처리, 외부 전송 없음</td></tr>
+  </table>
+
+  <h2 style="margin-top:22px"><span class="no">10</span> 요청 사항 (승인·협조)</h2>
+  <ol>
+    <li><b>0단계 인터뷰 협조</b> — 누수 관리 담당자 2~3명, 30분</li>
+    <li><b>데이터 연계 확인</b> — water-NET·관망운영일보 데이터 접근 범위</li>
+    <li><b>파일럿 사업장 1개소</b> 선정</li>
+    <li><b>보고서 양식 1부</b> — 현재 사용 중인 일일/월간 보고 양식</li>
+    <li><b>KPI 기준선 측정 협조</b> — 파일럿 전 2~4주 기록</li>
+  </ol>
+</div>
+
+<!-- ===================== 부록 ===================== -->
+<div class="page pagebreak">
+  <h2><span class="no">부록</span> 출처 및 근거 표기</h2>
+  <table>
+    <tr><th>#</th><th>자료</th><th>링크</th></tr>
+    <tr><td>1</td><td>K-water 3대 초격차 기술</td><td>https://www.kwater.or.kr/water/sub01/sub06/tech03Page.do?s_mid=2221</td></tr>
+    <tr><td>2</td><td>DwaterX SWNM 주요기술 (Lv1~3, 사업실적)</td><td>https://wateround.kr/dwaterx/kor/contents/50</td></tr>
+    <tr><td>3</td><td>K-water SWNM (기관소개)</td><td>https://www.kwater.or.kr/water/sub01/sub06/tech04Page.do?s_mid=2222</td></tr>
+    <tr><td>4</td><td>waterAX water-NET (5개 핵심기능)</td><td>https://waterax.wateround.kr/web/subpage4.do?lang=ko</td></tr>
+    <tr><td>5</td><td>K-water 지방상수도·노후상수도 정비사업</td><td>https://www.kwater.or.kr/busi/water02/smartWater02Page.do?s_mid=1864</td></tr>
+    <tr><td>6</td><td>K-water 연구원 스마트물관리(SWNM)</td><td>https://m.kwater.or.kr/kiwe/field/sub03/smartW02Page.do?s_mid=2059</td></tr>
+    <tr><td>7</td><td>K-water 스마트 상수도관망 연구개발 사례 및 추진 방향(2024)</td><td>https://www.kwater.or.kr/kiwe/resu/thesView.do?mngtno=A2024341&s_mid=454</td></tr>
+    <tr><td>8</td><td>2024 제4회 K-water AI 경진대회</td><td>https://dacon.io/competitions/official/236423/overview/description</td></tr>
+    <tr><td>9</td><td>K-water AI 정수장</td><td>https://www.kwater.or.kr/water/sub01/sub06/tech03Page.do?s_mid=2221</td></tr>
+    <tr><td>10</td><td>K-water 지속가능경영보고서</td><td>https://www.kwater.or.kr/water/sub04/sub03/repoPage.do?s_mid=1969</td></tr>
+    <tr><td>11</td><td>디지털타임스, MWC 2026 글로모 어워즈 수상</td><td>https://www.dt.co.kr/article/12049768</td></tr>
+    <tr><td>12</td><td>국가지표체계, 상수도누수율</td><td>https://www.index.go.kr/unify/idx-info.do?idxCd=5104</td></tr>
+    <tr><td>13</td><td>K-water 공공데이터 개방포털</td><td>https://opendata.kwater.or.kr/open/data/list/list.do</td></tr>
+    <tr><td>14</td><td>K-water AI 정수장 국제표준 보도자료</td><td>https://www.kwater.or.kr/news/repoView.do?seq=137029&brdId=KO26</td></tr>
+  </table>
+
+  <div class="callout warn">
+    <b>근거 표기 안내</b> — 이 기획서는 공식 자료로 확인된 사실과 분석·추정을 구분해 표기했다.
+    <b>확인 불가</b> 항목은 0단계 인터뷰로 확인한 뒤 본문을 갱신한다.
+  </div>
+  <div class="footer">
+    K-water 누수관리 AI 기반 업무 자동화 기획서 · v1.0 초안 · 2026-12-30
+  </div>
+</div>
+
+</body>
+</html>
