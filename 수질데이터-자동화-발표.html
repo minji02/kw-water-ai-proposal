@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정수장 수돗물 수질 데이터 분석·차트 자동화 — 발표</title>
+<style>
+  :root{
+    --bg:#F8FAFD;
+    --surface:#FFFFFF;
+    --border:#E5E5E5;
+    --muted:#F5F5F5;
+    --text:#0A0A0A;
+    --text-2:#737373;
+    --primary:#006DBD;
+    --primary-tint:rgba(0,109,189,0.08);
+    --on-primary:#FAFAFA;
+    --chart:#0089D0;
+    --pos-bg:#ECFDF5;
+    --pos-icon:#009966;
+    --pos-title:#004F3B;
+    --pos-body:#006045;
+    --warn-bg:#FFF7E6;
+    --warn-badge:#8A5A00;
+    --neg-bg:#FEF2F2;
+    --neg:#C10007;
+  }
+  html{font-size:16px;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard Variable","Pretendard","Geist Variable","Geist",
+      -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",
+      "Noto Sans KR","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.6;
+  }
+  .deck{max-width:1120px;margin:0 auto;padding:28px 24px 80px;}
+  .slide{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:44px 52px 48px;
+    margin-bottom:28px;
+    box-shadow:0 1px 2px rgba(10,10,10,0.04);
+    page-break-after:always;
+    position:relative;
+    min-height:520px;
+  }
+  .slide-no{
+    position:absolute; top:20px; right:28px;
+    font-size:12px; color:var(--text-2); letter-spacing:.04em;
+  }
+  .kicker{
+    display:inline-block; font-size:12px; font-weight:700; letter-spacing:.08em;
+    color:var(--primary); background:var(--primary-tint);
+    padding:5px 10px; border-radius:999px; margin-bottom:14px;
+  }
+  h1{font-size:40px; line-height:1.25; margin:0 0 14px; letter-spacing:-0.02em;}
+  h2{font-size:26px; line-height:1.3; margin:0 0 18px; letter-spacing:-0.01em;}
+  h3{font-size:16px; margin:0 0 8px;}
+  p{margin:0 0 10px; font-size:15px;}
+  .lead{font-size:18px; color:#1f2937;}
+  .sub{color:var(--text-2); font-size:14px;}
+  .rule{height:1px; background:var(--border); margin:20px 0;}
+  .grid{display:grid; gap:14px;}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  .card{
+    border:1px solid var(--border); border-radius:12px; padding:16px 18px; background:#fff;
+  }
+  .card .t{font-weight:700; font-size:14px; margin-bottom:6px; color:var(--text);}
+  .card .b{font-size:13px; color:#374151; line-height:1.55;}
+  .card .src{font-size:11px; color:var(--text-2); margin-top:8px; word-break:break-all;}
+  .card a{color:var(--primary); text-decoration:none;}
+  .card a:hover{text-decoration:underline;}
+  .num{font-size:28px; font-weight:800; color:var(--primary); letter-spacing:-0.02em;}
+  .num small{font-size:13px; font-weight:600; color:var(--text-2); margin-left:4px;}
+  .pill{
+    display:inline-block; font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px;
+    background:var(--muted); color:var(--text-2);
+  }
+  .pill.ok{background:var(--pos-bg); color:var(--pos-title);}
+  .pill.no{background:var(--neg-bg); color:var(--neg);}
+  .pill.warn{background:var(--warn-bg); color:var(--warn-badge);}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top;}
+  th{font-size:12px; color:var(--text-2); font-weight:700; background:#FAFBFC;}
+  td.k{font-weight:700; white-space:nowrap;}
+  .flow{display:flex; align-items:stretch; gap:8px; flex-wrap:wrap;}
+  .step{
+    flex:1 1 150px; border:1px solid var(--border); border-radius:12px; padding:14px 14px;
+    background:#fff; min-width:150px;
+  }
+  .step .n{font-size:11px; font-weight:800; color:var(--primary); letter-spacing:.08em;}
+  .step .h{font-weight:700; font-size:14px; margin:4px 0 4px;}
+  .step .d{font-size:12px; color:#4b5563; line-height:1.5;}
+  .arrow{align-self:center; color:var(--text-2); font-size:18px; font-weight:700;}
+  .callout{
+    background:var(--primary-tint); border-left:3px solid var(--primary);
+    border-radius:8px; padding:12px 16px; font-size:14px; margin-top:14px;
+  }
+  .callout.warn{background:var(--warn-bg); border-left-color:var(--warn-badge);}
+  .callout.neg{background:var(--neg-bg); border-left-color:var(--neg);}
+  .quote{font-size:20px; font-weight:700; line-height:1.5; letter-spacing:-0.01em;}
+  .checklist{margin:0; padding-left:20px; font-size:14px;}
+  .checklist li{margin-bottom:7px;}
+  .cover{min-height:560px; display:flex; flex-direction:column; justify-content:center;}
+  .cover h1{font-size:46px;}
+  .cover .meta{margin-top:26px; font-size:13px; color:var(--text-2);}
+  .footer-note{font-size:11px; color:var(--text-2); margin-top:14px;}
+  .toolbar{
+    position:fixed; right:18px; bottom:18px; display:flex; gap:8px; align-items:center;
+    background:rgba(255,255,255,0.92); border:1px solid var(--border); border-radius:999px;
+    padding:6px 12px; font-size:12px; color:var(--text-2);
+    box-shadow:0 2px 8px rgba(10,10,10,0.08); backdrop-filter:blur(6px);
+  }
+  .toolbar button{
+    border:1px solid var(--border); background:#fff; border-radius:8px; padding:3px 8px;
+    font-size:12px; cursor:pointer; color:var(--text);
+  }
+  @media print{
+    .toolbar{display:none;}
+    body{background:#fff;}
+    .deck{padding:0; max-width:none;}
+    .slide{box-shadow:none; border:none; margin:0; border-radius:0; min-height:0; page-break-after:always;}
+  }
+  @media (max-width:820px){
+    .slide{padding:28px 22px;}
+    .g2,.g3,.g4{grid-template-columns:1fr;}
+    .cover h1{font-size:32px;}
+    h1{font-size:30px;}
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- 1. 표지 -->
+  <section class="slide cover">
+    <span class="slide-no">01</span>
+    <span class="kicker">팀 기획안 제안</span>
+    <h1>정수장 수돗물 수질 데이터<br>분석·차트 자동화</h1>
+    <p class="lead">수질 엑셀 데이터를 먹는물 수질기준과 자동 비교해<br>정리 파일 · 차트 · 보고서용 표·요약을 로컬에서 뽑는 도구</p>
+    <div class="meta">인턴 기획안 · 가설 단계 (현업 인터뷰로 검증 후 개발) · 2026</div>
+  </section>
+
+  <!-- 2. 한 줄 요약 -->
+  <section class="slide">
+    <span class="slide-no">02</span>
+    <span class="kicker">한 줄 요약</span>
+    <p class="quote">"매일 반복되는 기준 비교·정리·차트 작업을<br>로컬 파이썬으로 자동화해,<br>보고서 작성 시간을 줄이고 결과를 일관되게."</p>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div class="card"><div class="t">무엇을</div><div class="b">정수장 수돗물 수질 엑셀(.xlsx)</div></div>
+      <div class="card"><div class="t">어떻게</div><div class="b">전처리 → 기준 대조 + 월 단순평균 + 월별 추세선 → 차트 → 표·요약</div></div>
+      <div class="card"><div class="t">어디서</div><div class="b">로컬 PC · 외부 전송 없음</div></div>
+    </div>
+  </section>
+
+  <!-- 3. 문제 정의 -->
+  <section class="slide">
+    <span class="slide-no">03</span>
+    <span class="kicker">문제 정의</span>
+    <h2>현업은 수질 데이터를 기준표와 비교해 분석·차트를 매번 손으로 만든다</h2>
+    <div class="callout">
+      <b>문제 한 문장</b> — 현업 담당자가 정수장 수돗물 수질 엑셀 데이터를 먹는물 수질기준과 비교해 분석하고 보고서용 차트를 만들 때, 전처리·분석·차트를 매번 수작업으로 반복해야 해 시간이 들고 결과가 사람마다 달라진다.
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="t">내 경험 (사실)</div>
+        <div class="b">사용자 조사 응답 데이터를 하나씩 보고 분석해 의미 있는 결과를 내는 과정이 어려웠다.</div>
+      </div>
+      <div class="card">
+        <div class="t">가설 (검증 필요)</div>
+        <div class="b">현업 담당자도 수질 데이터를 분석·차트로 만드는 단계에서 같은 병목을 겪을 것이다.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 현업 업무 방식 -->
+  <section class="slide">
+    <span class="slide-no">04</span>
+    <span class="kicker">현업 업무 방식</span>
+    <h2>수질검사는 주기가 법으로 정해져 있다</h2>
+    <table>
+      <tr><th>주기</th><th>항목</th></tr>
+      <tr><td class="k">매일 1회 이상</td><td>냄새 · 맛 · 색도 · 탁도 · pH · 잔류염소 <b>(6항목)</b></td></tr>
+      <tr><td class="k">매주 1회 이상</td><td>일반세균 · 총대장균군 · 대장균/분원성대장균군 · 암모니아성질소 · 질산성질소 · 과망간산칼륨소비량 · 증발잔류물 <b>(7항목)</b></td></tr>
+      <tr><td class="k">매월 1회 이상</td><td>별표1 전 항목 <b>(60항목)</b> — 미생물 · 유기물질 · 무기물질 · 소독제/부산물 · 심미적 영향물질</td></tr>
+      <tr><td class="k">분기 1회</td><td>먹는물 수질감시항목 (지자체 예: 인천 131항목)</td></tr>
+    </table>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><div class="t">기준값 예시</div><div class="b">색도 5이하 · pH 5.8~8.5 · 탁도 0.5이하 · 잔류염소 0.1~4.0</div></div>
+      <div class="card"><div class="t">실시간</div><div class="b">수질연속측정장치 1시간 평균 공개 (pH·탁도·잔류염소)</div></div>
+      <div class="card"><div class="t">데이터 공개</div><div class="b">광역정수장 수질: 일별 6 / 주별 7 / 월별 60항목 · XLS/CSV/XML/JSON</div></div>
+    </div>
+    <div class="footer-note">출처: 먹는물 수질기준 및 검사 등에 관한 규칙 · K-water 공공데이터 개방포털(광역정수장 수질) · MyWater 실시간 수질정보</div>
+  </section>
+
+  <!-- 5. 근거 -->
+  <section class="slide">
+    <span class="slide-no">05</span>
+    <span class="kicker">왜 중요한가 — 근거</span>
+    <h2>법 · 데이터 · 비용 · 회사 방향, 네 가지가 모두 맞는다</h2>
+    <div class="grid g4">
+      <div class="card">
+        <div class="num">60<small>항목</small></div>
+        <div class="t">법정 검사 의무</div>
+        <div class="b">수도법 §33, 「먹는물 수질기준 및 검사 등에 관한 규칙」에 따라 60개 항목 정기 검사</div>
+        <div class="src"><a href="https://korea.kr/multi/visualNewsView.do?newsId=148977216">korea.kr</a> · <a href="https://law.go.kr/%EB%B2%95%EB%A0%B9/%EC%88%98%EB%8F%84%EB%B2%95/%EC%A0%9C33%EC%A1%B0">law.go.kr</a></div>
+      </div>
+      <div class="card">
+        <div class="num">415<small>건</small></div>
+        <div class="t">데이터는 이미 열려 있음</div>
+        <div class="b">K-water 공공데이터 개방포털 415건 (수질 49건), 광역정수장 수질 수시 자동 갱신</div>
+        <div class="src"><a href="https://opendata.kwater.or.kr/open/data/list/list.do">opendata.kwater.or.kr</a> · <a href="https://www.data.go.kr/data/15083324/fileData.do">data.go.kr</a></div>
+      </div>
+      <div class="card">
+        <div class="num">45<small>%</small></div>
+        <div class="t">수작업 비용</div>
+        <div class="b">데이터 과학자 업무 시간의 약 45%가 데이터 준비. 스프레드시트 113개 중 88%에서 오류</div>
+        <div class="src"><a href="https://www.anaconda.com/blog/data-preparation-automated">anaconda.com</a> · <a href="https://www.journalofaccountancy.com/issues/2015/nov/how-to-debug-excel-spreadsheets/">journalofaccountancy.com</a></div>
+      </div>
+      <div class="card">
+        <div class="num">AI<small>정수장</small></div>
+        <div class="t">회사 방향과 정합</div>
+        <div class="b">K-water 3대 초격차 기술 'AI 정수장', 2024년 ISO/TC224 국제표준 주도</div>
+        <div class="src"><a href="https://www.kwater.or.kr/water/sub01/sub06/tech03Page.do?s_mid=2221">kwater.or.kr</a> · <a href="https://www.kwater.or.kr/news/repoView.do?seq=137029&brdId=KO26">보도자료</a></div>
+      </div>
+    </div>
+    <div class="callout warn">위 근거는 모두 외부 공개 자료입니다. "우리 현업이 실제로 얼마나 막히는지"는 아직 모릅니다 → 다음 장의 인터뷰로 검증합니다.</div>
+  </section>
+
+  <!-- 6. 구체화된 가설 -->
+  <section class="slide">
+    <span class="slide-no">06</span>
+    <span class="kicker">구체화된 가설</span>
+    <h2>업무 흐름에 붙은 가설 6개</h2>
+    <table>
+      <tr><th>#</th><th>가설</th><th>근거</th></tr>
+      <tr><td class="k">H1a</td><td>매일 6항목을 <b>기준표와 대조해 판정</b>하는 일이 사람 손으로 반복된다</td><td>일일 검사 법정 의무, 항목마다 기준값</td></tr>
+      <tr><td class="k">H1b</td><td>대조·판정은 시스템이 해도, <b>보고서 양식으로 옮기고 차트</b> 만드는 일이 사람 손으로 반복된다</td><td>공개 데이터에 기준값이 함께 표기</td></tr>
+      <tr><td class="k">H2</td><td>주 1회 7항목(미생물 포함) 결과를 같은 양식에 추가·정리한다</td><td>주간 검사 항목 존재</td></tr>
+      <tr><td class="k">H3</td><td>매월 60항목 결과를 보고서 양식에 맞춰 정리하고 기준 대비 초과 여부를 확인한다</td><td>월간 전 항목 검사</td></tr>
+      <tr><td class="k">H4</td><td>정리 결과를 표·차트·문장으로 옮기는 작업이 반복된다</td><td>최종 산출물이 보고서</td></tr>
+      <tr><td class="k">H5</td><td>실시간 수질정보는 모니터링용으로만 쓰고 보고서에는 미반영</td><td>실시간 데이터 별도 존재</td></tr>
+      <tr><td class="k">H6</td><td>"정수장 × 항목 × 일자" 넓은 표 → 피벗·전치·결측 처리에 시간 소요</td><td>공개 데이터 구조</td></tr>
+    </table>
+  </section>
+
+  <!-- 7. 검증 계획 -->
+  <section class="slide">
+    <span class="slide-no">07</span>
+    <span class="kicker">검증 계획 — 개발 전에</span>
+    <h2>현업 인터뷰 30분으로 가설을 확인한다</h2>
+    <div class="grid g2">
+      <div class="card">
+        <div class="t">인터뷰 질문</div>
+        <ol class="checklist">
+          <li>일일 6항목은 어떤 양식(엑셀/시스템)에 어떻게 기록하나요? 정수장은 몇 개소인가요?</li>
+          <li>주간 7항목·월간 60항목은 어디에 어떻게 정리하나요? 월간 보고서 양식은?</li>
+          <li>기준값 초과 여부는 어떻게 판정·표시하나요?</li>
+          <li>실시간 수질정보(1시간 평균)는 업무에서 어떻게 쓰이나요?</li>
+          <li>형식·구조가 항상 같은가요? 결측·이상치는 어떻게 표시되나요?</li>
+          <li>가장 시간이 드는 단계는 (기록/전처리/기준 비교/차트/문장) 중 어디인가요?</li>
+          <li>pH·탁도·잔류염소는 자동측정값을 그대로 쓰나요? 맛·냄새·색도는 누가 확인하나요?</li>
+          <li>기준 초과 판정은 시스템이 하나요, 사람이 기준표와 대조하나요?</li>
+          <li>보고서 표에 들어가는 숫자 중 사람이 직접 계산하는 것은 무엇이고 어떤 공식/수식인가요?</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="t">가설이 틀렸다는 신호 (피벗 기준)</div>
+        <div class="b">"차트는 템플릿에 붙이면 끝이다" / "분석은 시스템이 이미 해 준다" / "1년에 한 번 하는 일이다"</div>
+        <div class="rule"></div>
+        <div class="t">이 경우</div>
+        <div class="b">개발을 멈추고 다른 문제(예: 템플릿 정리, 데이터 품질 점검)로 전환</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. 해결 방안 -->
+  <section class="slide">
+    <span class="slide-no">08</span>
+    <span class="kicker">해결 방안</span>
+    <h2>로컬 파이썬 파이프라인 하나로</h2>
+    <div class="flow">
+      <div class="step"><div class="n">01 INPUT</div><div class="h">엑셀 입력</div><div class="d">정수장 수돗물 수질 .xlsx</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">02 PREP</div><div class="h">전처리</div><div class="d">결측·단위·정수장 코드 정리</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">03 CALC</div><div class="h">기준 대조·계산</div><div class="d">기준 초과 여부 · 월 단순평균 · 월별 추세선</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">04 CHART</div><div class="h">차트</div><div class="d">보고서용 그래프 PNG</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">05 OUT</div><div class="h">표·요약</div><div class="d">보고서 초안에 붙일 표·요약 문장</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><div class="t">보안</div><div class="b">데이터·결과 모두 로컬에만 저장. 외부 API·클라우드·인터넷 사용 없음. 사내 승인 라이브러리(pandas, matplotlib 등)만 사용.</div></div>
+      <div class="card"><div class="t">사람이 남는 부분</div><div class="b">이상 원인 판단, 최종 해석, 기준표 개정 반영. 숫자 계산은 자동, 판단은 사람.</div></div>
+    </div>
+  </section>
+
+  <!-- 9. 계산 사양 -->
+  <section class="slide">
+    <span class="slide-no">09</span>
+    <span class="kicker">계산 사양 — 확정</span>
+    <h2>무엇을 자동 계산하는가</h2>
+    <table>
+      <tr><th>구분</th><th>범위</th><th>정의 (확정)</th></tr>
+      <tr><td class="k">기준 대조</td><td><span class="pill ok">포함</span></td><td>항목별 기준값 대비 초과 여부, 초과 항목 수·비율</td></tr>
+      <tr><td class="k">기간별 평균</td><td><span class="pill ok">포함</span></td><td><b>월 단위</b>, 해당 월 관측값 <b>단순평균</b></td></tr>
+      <tr><td class="k">추세</td><td><span class="pill ok">포함</span></td><td><b>월별 시계열 추세선</b></td></tr>
+      <tr><td class="k">정수처리 효율(제거율) 등</td><td><span class="pill no">범위 밖</span></td><td>—</td></tr>
+      <tr><td class="k">이상 원인 판단·최종 해석</td><td><span class="pill no">사람</span></td><td>—</td></tr>
+    </table>
+  </section>
+
+  <!-- 10. 산출물 -->
+  <section class="slide">
+    <span class="slide-no">10</span>
+    <span class="kicker">산출물</span>
+    <h2>보고서에 바로 붙일 수 있는 3종</h2>
+    <div class="grid g3">
+      <div class="card">
+        <div class="num">1</div>
+        <div class="t">정리된 데이터 파일</div>
+        <div class="b">CSV / Excel — 전처리·기준 대조·월 평균 결과 포함</div>
+      </div>
+      <div class="card">
+        <div class="num">2</div>
+        <div class="t">차트 이미지 세트</div>
+        <div class="b">PNG — 월별 추세선, 기준선 표시 등 보고서용 그래프</div>
+      </div>
+      <div class="card">
+        <div class="num">3</div>
+        <div class="t">보고서용 표·요약 문장</div>
+        <div class="b">보고서 초안에 붙일 표와 요약 텍스트</div>
+      </div>
+    </div>
+    <div class="callout">"최종적으로는 (a) 정리된 데이터 파일 + 차트 이미지 세트, 그리고 보고서 초안에 들어갈 부분도 정리해서 나왔으면" — 요구사항 반영</div>
+  </section>
+
+  <!-- 11. 기대 효과 -->
+  <section class="slide">
+    <span class="slide-no">11</span>
+    <span class="kicker">기대 효과</span>
+    <h2>효과를 숫자로 확인한다</h2>
+    <table>
+      <tr><th>구분</th><th>내용</th><th>측정 방법</th></tr>
+      <tr><td class="k">시간</td><td>전처리·차트 반복 작업 감소</td><td>파일럿 전/후 소요 시간 비교</td></tr>
+      <tr><td class="k">품질</td><td>기준 비교·표기 일관화, 계산 오류 감소</td><td>초과 항목 판정 일치율</td></tr>
+      <tr><td class="k">재현성</td><td>같은 입력 → 같은 결과</td><td>동일 파일 재실행</td></tr>
+      <tr><td class="k">확장</td><td>원수·지하수·배수지 등 다른 수질 데이터에 재사용</td><td>파이프라인 재사용 여부</td></tr>
+    </table>
+  </section>
+
+  <!-- 12. 일정 -->
+  <section class="slide">
+    <span class="slide-no">12</span>
+    <span class="kicker">일정</span>
+    <h2>4주: 검증 → 프로토타입 → 파일럿 → 정리</h2>
+    <div class="flow">
+      <div class="step"><div class="n">WEEK 1</div><div class="h">검증</div><div class="d">현업 인터뷰 2~3명, 엑셀 샘플 1개 확보, 가설 검증</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">WEEK 2</div><div class="h">프로토타입</div><div class="d">전처리 → 기준 비교 → 차트 1~2종</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">WEEK 3</div><div class="h">파일럿</div><div class="d">현업 파일럿, 피드백 반영</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">WEEK 4</div><div class="h">정리</div><div class="d">보고서용 표·요약 문장 정리, 결과 공유</div></div>
+    </div>
+  </section>
+
+  <!-- 13. 리스크 -->
+  <section class="slide">
+    <span class="slide-no">13</span>
+    <span class="kicker">리스크와 대응</span>
+    <h2>미리 막아 둘 것들</h2>
+    <table>
+      <tr><th>리스크</th><th>대응</th></tr>
+      <tr><td class="k">가설이 틀릴 수 있음</td><td>1주차 인터뷰에서 피벗 기준 적용</td></tr>
+      <tr><td class="k">엑셀 형식이 매번 다름</td><td>형식 확인서(스키마) 작성, 유연한 컬럼 매핑</td></tr>
+      <tr><td class="k">기준표 개정</td><td>기준값을 코드가 아닌 별도 설정 파일로 관리</td></tr>
+      <tr><td class="k">보안 승인</td><td>로컬 처리·외부 전송 없음 설계, 필요 시 엑셀 매크로 대체안</td></tr>
+      <tr><td class="k">보고서 양식 불일치</td><td>현업 템플릿 먼저 받아 산출물 형식 확정</td></tr>
+    </table>
+  </section>
+
+  <!-- 14. 요청 -->
+  <section class="slide">
+    <span class="slide-no">14</span>
+    <span class="kicker">팀원에게 요청할 것</span>
+    <h2>이 4가지가 있으면 1주 안에 검증됩니다</h2>
+    <div class="grid g4">
+      <div class="card"><div class="num">1</div><div class="t">엑셀 샘플 1개</div><div class="b">익명·더미 가능. 실제 구조 확인용</div></div>
+      <div class="card"><div class="num">2</div><div class="t">현업 인터뷰 30분</div><div class="b">주선 또는 소개</div></div>
+      <div class="card"><div class="num">3</div><div class="t">보고서 템플릿</div><div class="b">양식 1부</div></div>
+      <div class="card"><div class="num">4</div><div class="t">우선순위 피드백</div><div class="b">산출물 3종 중 우선순위</div></div>
+    </div>
+  </section>
+
+  <!-- 15. 출처 -->
+  <section class="slide">
+    <span class="slide-no">15</span>
+    <span class="kicker">출처</span>
+    <h2>참고 자료</h2>
+    <ol class="checklist" style="font-size:13px; line-height:1.7">
+      <li>수도법 제33조 — law.go.kr/법령/수도법/제33조</li>
+      <li>먹는물 수질기준 및 검사 등에 관한 규칙 — law.go.kr/법령/먹는물수질기준및검사등에관한규칙</li>
+      <li>대한민국 정책브리핑, 수돗물 60개 항목 검사 — korea.kr/multi/visualNewsView.do?newsId=148977216</li>
+      <li>국가상수도정보시스템, 먹는물 수질기준 — waternow.go.kr/mobile/learn/standard</li>
+      <li>k-water 공공데이터 개방포털(415건) — opendata.kwater.or.kr/open/data/list/list.do</li>
+      <li>광역정수장 수질(일별 6·주별 7·월별 60항목) — opendata.kwater.or.kr/open/data/list/view.do?seqNo=183</li>
+      <li>한국수자원공사_광역정수장 수질 — data.go.kr/data/15083324/fileData.do</li>
+      <li>한국수자원공사_상수도 정수 수질검사 정보(160개 지자체) — data.go.kr/data/15134145/openapi.do</li>
+      <li>K-water AI 정수장 — kwater.or.kr/water/sub01/sub06/tech03Page.do?s_mid=2221</li>
+      <li>K-water 보도자료, AI 정수장 국제표준 주도 — kwater.or.kr/news/repoView.do?seq=137029&amp;brdId=KO26</li>
+      <li>K-water 광역상수도 서비스 이행표준 — kwater.or.kr/cust/sub01/norm04Tab.do?s_mid=1153</li>
+      <li>MyWater 실시간 수질정보 — water.or.kr/kor/menu/sub.do?menuId=13_91_107</li>
+      <li>인천상수도사업본부 정수검사 — incheon.go.kr/water/WA030102</li>
+      <li>Anaconda, 데이터 준비 45% — anaconda.com/blog/data-preparation-automated</li>
+      <li>Journal of Accountancy, 스프레드시트 88% 오류 — journalofaccountancy.com/issues/2015/nov/how-to-debug-excel-spreadsheets/</li>
+    </ol>
+  </section>
+
+</div>
+
+<div class="toolbar">
+  <button id="prev" title="이전">◀</button>
+  <span id="pos">1 / 15</span>
+  <button id="next" title="다음">▶</button>
+  <button id="print" title="인쇄/PDF">인쇄</button>
+</div>
+
+<script>
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let cur = 0;
+  const pos = document.getElementById('pos');
+  function go(i){
+    cur = Math.max(0, Math.min(slides.length-1, i));
+    slides[cur].scrollIntoView({behavior:'smooth', block:'start'});
+    pos.textContent = (cur+1) + ' / ' + slides.length;
+  }
+  document.getElementById('prev').onclick = () => go(cur-1);
+  document.getElementById('next').onclick = () => go(cur+1);
+  document.getElementById('print').onclick = () => window.print();
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur+1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur-1); }
+    if (e.key === 'Home') { e.preventDefault(); go(0); }
+    if (e.key === 'End') { e.preventDefault(); go(slides.length-1); }
+  });
+  pos.textContent = '1 / ' + slides.length;
+})();
+</script>
+</body>
+</html>
