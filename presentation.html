@@ -323,9 +323,9 @@ main{padding-top:70px}html{scroll-padding-top:70px}section{min-height:calc(100sv
 /* Transparent team mark on the cover and header */
 .cover-copy .cover-brand-title{margin:11px 0 14px;line-height:1;white-space:normal}
 .cover-team-logo{display:block;width:112%;max-width:none;height:auto;margin-left:-10%;object-fit:contain}
-.header-team-logo{width:184px;height:62px;object-fit:contain;object-position:center;border-radius:0}
-@media(max-width:1200px){.header-team-logo{width:162px;height:54px}}
-@media(max-width:850px){.header-team-logo{width:105px;height:35px}.cover-team-logo{width:100%;max-width:620px;margin-left:-6%}.cover-copy .cover-brand-title{margin:8px 0 16px}}
+.header-team-logo{width:150px;height:50px;object-fit:contain;object-position:center;border-radius:0}
+@media(max-width:1200px){.header-team-logo{width:138px;height:46px}}
+@media(max-width:850px){.header-team-logo{width:90px;height:30px}.cover-team-logo{width:100%;max-width:620px;margin-left:-6%}.cover-copy .cover-brand-title{margin:8px 0 16px}}
 @media(max-width:600px){.cover-team-logo{width:110%;margin-left:-9%}}
 
 /* Original-source links, limited to the references page */
@@ -334,18 +334,18 @@ main{padding-top:70px}html{scroll-padding-top:70px}section{min-height:calc(100sv
 #references .ref-link:hover,#references .ref .source a:hover{color:#007cae}
 #references .ref-link:focus-visible,#references .ref .source a:focus-visible{outline:2px solid #00B9ED;outline-offset:3px;border-radius:3px}
 
-/* GNB: more vertical breathing space around the original transparent team mark */
-:root{--gnb-height:86px}
+/* GNB: compact header with balanced logo margins */
+:root{--gnb-height:72px}
 .topbar,.topinner{height:var(--gnb-height)}
 main{padding-top:var(--gnb-height)}
 html{scroll-padding-top:var(--gnb-height)}
 section{min-height:calc(100svh - var(--gnb-height))}
-.topinner>.brand{padding-block:8px}
+.topinner>.brand{padding-block:6px}
 #mvp .barGroup .bar{grid-template-columns:78px 1fr 72px}
 #evaluation .table th,#evaluation .table td{white-space:normal;font-size:13px;padding:9px 5px;text-align:center}
 #evaluation .table td:first-child{text-align:left}
 #references .ref{padding-top:10px;padding-bottom:10px}
-@media(max-width:850px){:root{--gnb-height:84px}.topinner>.brand{top:4px;padding-block:3px}.topinner>.nav{bottom:6px}}
+@media(max-width:850px){:root{--gnb-height:74px}.topinner>.brand{top:3px;padding-block:2px}.topinner>.nav{bottom:5px}}
 @media(max-width:600px){#mvp .barGroup .bar{grid-template-columns:64px 1fr 60px}#evaluation .table th,#evaluation .table td{font-size:12px}}
 @media print{main{padding:0}section{min-height:0}}
 
