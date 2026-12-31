@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K-water 누수관리 AI 업무 자동화 — 프로젝트 문서</title>
+<style>
+  :root{
+    --bg:#F8FAFD; --surface:#FFFFFF; --border:#E5E5E5; --muted:#F5F5F5;
+    --text:#0A0A0A; --text-2:#737373; --primary:#006DBD; --primary-tint:rgba(0,109,189,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Pretendard Variable","Pretendard","Geist Variable","Geist",
+      -apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",
+      "Noto Sans KR","Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.6;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:56px 24px 80px;}
+  .kicker{display:inline-block; font-size:12px; font-weight:800; letter-spacing:.08em;
+    color:var(--primary); background:var(--primary-tint); padding:5px 11px; border-radius:999px;}
+  h1{font-size:34px; line-height:1.25; margin:14px 0 10px; letter-spacing:-0.02em;}
+  .lead{font-size:16px; color:#374151; max-width:720px;}
+  h2{font-size:18px; margin:44px 0 14px; letter-spacing:-0.01em; display:flex; align-items:center; gap:8px;}
+  h2::before{content:""; width:4px; height:16px; background:var(--primary); border-radius:2px;}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .card{
+    display:block; text-decoration:none; color:inherit;
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:18px 18px 16px; transition:border-color .15s, transform .15s, box-shadow .15s;
+  }
+  .card:hover{border-color:var(--primary); transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,109,189,0.10);}
+  .card .tag{font-size:11px; font-weight:800; color:var(--primary); letter-spacing:.06em;}
+  .card .t{font-size:16px; font-weight:800; margin:6px 0 5px;}
+  .card .d{font-size:13px; color:#4b5563; line-height:1.55;}
+  .card .go{margin-top:12px; font-size:12px; font-weight:700; color:var(--primary);}
+  .note{margin-top:44px; font-size:12px; color:var(--text-2); border-top:1px solid var(--border); padding-top:14px;}
+  @media (max-width:820px){ .grid{grid-template-columns:1fr;} h1{font-size:26px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="kicker">K-water 프로젝트 문서</span>
+  <h1>K-water 누수관리 AI 기반 업무 자동화</h1>
+  <p class="lead">기존 SWNM·water-NET을 다시 개발하지 않고, 기존 데이터 위에 "요약 → 우선순위 → 보고" 레이어를 얹어 담당자의 반복 행정업무를 줄이는 방안.</p>
+
+  <h2>누수관리 AI 기획</h2>
+  <div class="grid">
+    <a class="card" href="누수관리-AI-기획서-1page.html">
+      <div class="tag">1-PAGE 기획서</div>
+      <div class="t">한 장 요약 기획서</div>
+      <div class="d">문제 → 기존 시스템 → 제안 2개 → 우선순위 → KPI → 로드맵.</div>
+      <div class="go">열기 →</div>
+    </a>
+    <a class="card" href="누수관리-AI-상세기획서.html">
+      <div class="tag">상세 기획서</div>
+      <div class="t">상사 보고용 상세 기획서</div>
+      <div class="d">배경·문제 상황, 기존 시스템 분석, 업무 프로세스 12단계, 차이·중복 최소화 원칙, 상세 설계, KPI, 로드맵, 리스크, 요청 사항.</div>
+      <div class="go">열기 →</div>
+    </a>
+    <a class="card" href="K-water-누수관리-AI-업무자동화-연구보고서.md">
+      <div class="tag">연구 보고서</div>
+      <div class="t">조사·분석 연구 보고서</div>
+      <div class="d">공식 자료 기반 사실과 추정 구분, 과제 1의 7개 질문 답변, 출처 14건.</div>
+      <div class="go">열기 →</div>
+    </a>
+  </div>
+
+  <h2>수질 데이터 자동화 (초기 기획)</h2>
+  <div class="grid">
+    <a class="card" href="수질데이터-자동화-기획안.md">
+      <div class="tag">기획안</div>
+      <div class="t">정수장 수돗물 수질 자동화 기획안</div>
+      <div class="d">경험과 가설 구분, 문제 한 문장, 현업 인터뷰 질문.</div>
+      <div class="go">열기 →</div>
+    </a>
+    <a class="card" href="수질데이터-자동화-발표.html">
+      <div class="tag">발표 슬라이드</div>
+      <div class="t">수질 데이터 자동화 발표 (15장)</div>
+      <div class="d">←/→ 키로 이동, 인쇄 버튼으로 PDF 저장.</div>
+      <div class="go">열기 →</div>
+    </a>
+    <a class="card" href="수돗물-대시보드.html">
+      <div class="tag">프로토타입</div>
+      <div class="t">수돗물 대시보드</div>
+      <div class="d">지역 수돗물 정보 대시보드 프로토타입.</div>
+      <div class="go">열기 →</div>
+    </a>
+    <a class="card" href="페르소나.html">
+      <div class="tag">프로토타입</div>
+      <div class="t">페르소나</div>
+      <div class="d">사용자 페르소나 페이지.</div>
+      <div class="go">열기 →</div>
+    </a>
+  </div>
+
+  <div class="note">
+    공개 자료(K-water 공식 홈페이지, 공공데이터포털, 언론 보도 등) 기반으로 작성된 개인 연구·기획 문서입니다. 실제 내부 수치가 아니며, 확인 불가 항목은 문서에 명시했습니다.
+  </div>
+</div>
+</body>
+</html>
