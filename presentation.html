@@ -366,6 +366,10 @@ section{min-height:calc(100svh - var(--gnb-height))}
 .impact-grid .benefit p{word-break:keep-all}
 @media(max-width:900px){.tutorial-panel{grid-template-columns:1fr;gap:12px}.tutorial-screen img{max-height:270px}.impact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.tutorial-panel{padding:14px}.tutorial-body h3{font-size:20px}.tutorial-body p{font-size:16px}.impact-grid{grid-template-columns:1fr}}
+
+/* 화면 높이 맞춤: 내용이 화면보다 긴 슬라이드만 비율을 줄여(스크립트가 zoom 계산) 한 화면에 다 들어오게 한다 */
+main>section.fit{justify-content:center}
+@media print{main>section>.wrap{zoom:1 !important}}
 </style></head>
 <body>
 <header class="topbar"><div class="topinner"><a class="brand" href="#cover" aria-label="그 관이 알고싶다, 처음으로">
@@ -418,4 +422,28 @@ document.addEventListener('keydown',event=>{
 addEventListener('wheel',clearKeyboardTarget,{passive:true});
 addEventListener('touchstart',clearKeyboardTarget,{passive:true});
 addEventListener('pointerdown',clearKeyboardTarget,{passive:true});
+
+// 화면 높이 맞춤: 어떤 해상도에서든 내용이 화면(헤더 제외)보다 긴 슬라이드만 내용을 비율대로 줄여 한 화면에 들어오게 한다
+(() => {
+  const MIN = .35, topbar = document.querySelector('.topbar');
+  function fit() {
+    const target = innerHeight - (topbar ? topbar.getBoundingClientRect().height : 0);
+    for (const sec of document.querySelectorAll('main>section')) {
+      const wrap = sec.querySelector(':scope>.wrap');
+      if (!wrap) continue;
+      wrap.style.zoom = ''; sec.classList.remove('fit'); // 먼저 원래 크기로 되돌려 재어 본다
+      const cs = getComputedStyle(sec);
+      const room = target - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const h = wrap.getBoundingClientRect().height;
+      if (room > 0 && h > room + 1) { wrap.style.zoom = Math.max(MIN, room / h); sec.classList.add('fit'); }
+    }
+  }
+  let raf = 0;
+  const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { fit(); const cur = activeId && document.getElementById(activeId); if (cur) cur.scrollIntoView({block:'start'}); update(); }); };
+  addEventListener('resize', schedule);
+  addEventListener('orientationchange', schedule);
+  addEventListener('load', schedule);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  fit();
+})();
 </script></body></html>
